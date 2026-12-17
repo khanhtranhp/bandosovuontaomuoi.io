@@ -1,0 +1,3440 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Bản đồ số Điểm vườn táo - Phường Nam Đồ Sơn, TP. Hải Phòng</title>
+  <meta name="description" content="Tra cứu nhanh điểm vườn táo, tình trạng mùa vụ, giá tham khảo, chỗ đỗ ô tô và chỉ đường tại phường Nam Đồ Sơn, thành phố Hải Phòng." />
+  <meta name="theme-color" content="#14532d" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <style>
+    :root {
+      --bg: #f4f7f4;
+      --surface: #ffffff;
+      --surface-soft: #f8faf8;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-subtle: #64748b;
+      --border: #dbe3db;
+      --brand: #14532d;
+      --brand-mid: #166534;
+      --brand-bright: #16a34a;
+      --brand-soft: #dcfce7;
+      --gold: #b45309;
+      --gold-soft: #fef3c7;
+      --orange: #c2410c;
+      --orange-soft: #ffedd5;
+      --blue: #1d4ed8;
+      --blue-soft: #dbeafe;
+      --danger: #991b1b;
+      --danger-soft: #fee2e2;
+      --slate: #475569;
+      --slate-soft: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.18);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --header-h: 64px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .topbar {
+      height: var(--header-h);
+      flex-shrink: 0;
+      background: linear-gradient(120deg, #14532d 0%, #166534 65%, #15803d 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(20, 83, 45, 0.25);
+      z-index: 500;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.16);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+
+    .brand-text { min-width: 0; }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 12px;
+      opacity: 0.88;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-top {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-top:hover { background: rgba(255,255,255,0.25); }
+    .btn-top:active { transform: scale(0.98); }
+    .btn-top.primary {
+      background: #fef3c7;
+      color: #78350f;
+      border-color: #fde68a;
+    }
+    .btn-top.primary:hover { background: #fde68a; }
+
+    /* Demo notice */
+    .demo-banner {
+      background: #fffbeb;
+      color: #92400e;
+      border-bottom: 1px solid #fde68a;
+      padding: 7px 16px;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 450;
+    }
+    .demo-banner strong { font-weight: 700; }
+    .demo-banner button {
+      background: #f59e0b;
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      z-index: 300;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 10px 12px 8px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+    }
+    .kpi-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+    .kpi-val {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--brand);
+    }
+    .kpi-val.amber { color: var(--gold); }
+    .kpi-val.blue { color: var(--blue); }
+    .kpi-lbl {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .filter-panel {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #fff;
+    }
+
+    .search-row {
+      position: relative;
+      display: flex;
+      gap: 6px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 9px 12px 9px 34px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      background: var(--surface-soft);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .search-input:focus {
+      border-color: var(--brand-bright);
+      background: #fff;
+    }
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-subtle);
+      pointer-events: none;
+    }
+
+    .btn-gps-sort {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 0 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-weight: 600;
+      font-size: 12.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .btn-gps-sort.active {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-color: #93c5fd;
+    }
+
+    .chips-scroll {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink-muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .chip:hover { border-color: #94a3b8; color: var(--ink); }
+    .chip.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+    .chip .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .list-meta {
+      padding: 6px 12px;
+      font-size: 12px;
+      color: var(--ink-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .orchard-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .orchard-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+    }
+    .orchard-card:hover {
+      border-color: #86efac;
+      box-shadow: var(--shadow-sm);
+    }
+    .orchard-card.selected {
+      border-color: var(--brand-bright);
+      background: #f0fdf4;
+      box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.15);
+    }
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-code {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--brand);
+      background: var(--brand-soft);
+      padding: 2px 6px;
+      border-radius: 6px;
+      letter-spacing: 0.02em;
+    }
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 4px;
+      line-height: 1.3;
+    }
+    .card-sub {
+      font-size: 12px;
+      color: var(--ink-subtle);
+      margin-top: 2px;
+    }
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 7px;
+      align-items: center;
+    }
+    .card-foot {
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px dashed #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--ink-subtle);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.dang_ro { background: #dcfce7; color: #166534; }
+    .badge.sap_thu_hoach { background: #fef3c7; color: #92400e; }
+    .badge.con_it { background: #ffedd5; color: #9a3412; }
+    .badge.tam_het { background: #e2e8f0; color: #334155; }
+    .badge.het_vu { background: #f1f5f9; color: #64748b; }
+    .badge.info { background: #dbeafe; color: #1e40af; font-weight: 600; }
+    .badge.cert { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; font-weight: 600; }
+    .badge.stale { background: #fee2e2; color: #991b1b; }
+
+    /* Map Container */
+    .map-pane {
+      position: relative;
+      background: #e5eee5;
+      min-height: 0;
+      overflow: hidden;
+    }
+    #leafletMap, #offlineSvgMap {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    #offlineSvgMap {
+      display: none;
+      background: radial-gradient(circle at 20% 20%, #f0f9f0 0%, #e1ece1 100%);
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+    #offlineSvgMap:active { cursor: grabbing; }
+
+    .map-floating-bar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 410;
+      gap: 8px;
+    }
+    .map-ctrl-group {
+      pointer-events: auto;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      display: flex;
+      gap: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+    .map-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .map-tab-btn.active {
+      background: var(--brand);
+      color: #fff;
+    }
+
+    .pick-hint {
+      position: absolute;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1d4ed8;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 430;
+      box-shadow: var(--shadow-md);
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    .pick-hint button {
+      background: #fff;
+      color: #1d4ed8;
+      border: none;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .map-legend {
+      position: absolute;
+      bottom: 14px;
+      left: 12px;
+      background: rgba(255,255,255,0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 11.5px;
+      box-shadow: var(--shadow-sm);
+      z-index: 410;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      max-width: calc(100% - 80px);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid #fff;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.18);
+    }
+    .legend-p {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      background: #1d4ed8;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+
+    .map-zoom-controls {
+      position: absolute;
+      bottom: 18px;
+      right: 12px;
+      z-index: 410;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .fab-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      place-items: center;
+    }
+    .fab-btn:hover { background: var(--surface-soft); }
+
+    /* Custom Leaflet markers */
+    .l-marker-pin {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+    .pin-bubble {
+      width: 30px;
+      height: 30px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      border: 2.5px solid #fff;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.28);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .pin-bubble > span {
+      transform: rotate(45deg);
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .pin-pulse::after {
+      content: '';
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(22, 163, 74, 0.55);
+      top: -2px;
+      left: -2px;
+      animation: pulse 1.8s infinite;
+      pointer-events: none;
+    }
+    @keyframes pulse {
+      0% { transform: scale(0.9); opacity: 0.9; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+    .pin-park {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #1d4ed8;
+      color: #fff;
+      border: 2px solid #fff;
+      box-shadow: 0 3px 8px rgba(29, 78, 216, 0.4);
+      font-size: 13px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+    .pin-label {
+      margin-top: 2px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 5px;
+      white-space: nowrap;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+
+    /* Mobile switcher */
+    .mobile-switcher {
+      display: none;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 6px 12px;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 460;
+    }
+    .mobile-switcher button {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink-muted);
+      padding: 9px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mobile-switcher button.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    /* Slide-over detail drawer */
+    .detail-drawer {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      bottom: 12px;
+      width: min(410px, calc(100% - 24px));
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      z-index: 440;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideIn 0.2s ease-out;
+    }
+    .detail-drawer.open { display: flex; }
+    @keyframes slideIn {
+      from { transform: translateX(20px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .drawer-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-soft);
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 0 18px;
+    }
+    .btn-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .btn-close:hover { background: #f1f5f9; }
+
+    .gallery-wrap {
+      position: relative;
+      height: 175px;
+      background: #ecfdf5;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+    .gallery-wrap img, .gallery-wrap svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .gallery-nav {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      display: flex;
+      gap: 4px;
+    }
+    .gallery-nav button {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.65);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .gallery-cap {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: rgba(15, 23, 42, 0.68);
+      color: #fff;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .drawer-content { padding: 14px; }
+    .drawer-title {
+      font-size: 19px;
+      font-weight: 800;
+      margin: 6px 0 3px;
+      line-height: 1.25;
+    }
+    .drawer-sub {
+      font-size: 13px;
+      color: var(--ink-subtle);
+      margin-bottom: 10px;
+    }
+
+    .stale-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .fact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .fact-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+    .fact-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-subtle);
+      margin-bottom: 2px;
+    }
+    .fact-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn-action {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .btn-action:hover { background: var(--surface-soft); }
+    .btn-action.primary {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+      grid-column: span 2;
+      padding: 11px;
+      font-size: 14px;
+    }
+    .btn-action.primary:hover { background: var(--brand-mid); }
+    .btn-action.blue {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-color: #bfdbfe;
+    }
+    .btn-action.speaking {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    .section-block {
+      border-top: 1px solid #edf2ed;
+      padding-top: 11px;
+      margin-top: 11px;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-subtle);
+      margin-bottom: 5px;
+    }
+    .section-text {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+    .park-link-btn {
+      margin-top: 6px;
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 900;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 18px;
+      width: min(560px, 100%);
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal-card.wide { width: min(920px, 100%); }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-soft);
+    }
+    .modal-head h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 12px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .form-group.full { grid-column: span 2; }
+    .form-group label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      outline: none;
+      background: #fff;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color: var(--brand-bright);
+    }
+    .form-help { font-size: 11.5px; color: var(--ink-subtle); }
+
+    .tabs-bar {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .tab-pill {
+      border: none;
+      background: transparent;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      border-bottom: 2.5px solid transparent;
+      cursor: pointer;
+    }
+    .tab-pill.active {
+      color: var(--brand);
+      border-bottom-color: var(--brand);
+    }
+
+    .btn-std {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      justify-content: center;
+    }
+    .btn-std:hover { background: var(--surface-soft); }
+    .btn-std.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn-std.primary:hover { background: var(--brand-mid); }
+    .btn-std.danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+    .btn-std.blue { background: var(--blue-soft); color: var(--blue); border-color: #bfdbfe; }
+    .btn-std.sm { padding: 5px 10px; font-size: 12px; }
+
+    /* QR Poster */
+    .qr-poster-card {
+      margin: 12px auto;
+      width: 310px;
+      border: 2px solid var(--brand);
+      border-radius: 16px;
+      padding: 16px 14px;
+      text-align: center;
+      background: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+    .qr-unit {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--brand);
+      text-transform: uppercase;
+    }
+    .qr-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-top: 3px;
+      line-height: 1.25;
+    }
+    .qr-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .qr-box {
+      margin: 12px auto;
+      width: 212px;
+      height: 212px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      background: #fff;
+    }
+    .qr-cta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.4;
+      background: var(--brand-soft);
+      color: #14532d;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .qr-url-preview {
+      font-size: 10.5px;
+      color: var(--ink-subtle);
+      word-break: break-all;
+      margin-top: 8px;
+    }
+
+    /* Data table in admin */
+    .tbl-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table.adm-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .adm-table th, .adm-table td {
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    .adm-table th {
+      background: var(--surface-soft);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 1200;
+      display: none;
+      max-width: calc(100% - 32px);
+      text-align: center;
+    }
+    .toast.show { display: block; }
+
+    /* Print sheet for batch QR */
+    #printArea { display: none; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .sidebar, .map-pane {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .app-shell[data-mobile-view="map"] .sidebar { display: none; }
+      .app-shell[data-mobile-view="list"] .map-pane { display: none; }
+      .mobile-switcher { display: flex; }
+      .detail-drawer {
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-height: 82vh;
+        border-radius: 18px 18px 0 0;
+      }
+      .btn-top span.lbl-hide-sm { display: none; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: span 1; }
+    }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #printArea, #printArea * { visibility: visible !important; }
+      #printArea {
+        display: block !important;
+        position: fixed;
+        inset: 0;
+        background: #fff;
+        padding: 10mm;
+      }
+      .print-single {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 85vh;
+      }
+      .print-single .qr-poster-card {
+        width: 120mm;
+        padding: 10mm;
+        box-shadow: none;
+      }
+      .print-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8mm;
+      }
+      .print-grid .qr-poster-card {
+        width: 100%;
+        box-shadow: none;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell" id="appShell" data-mobile-view="map">
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M12 6.5C12.3 4.4 13.7 3 15.8 2.8C15.6 4.9 14.2 6.3 12 6.5Z" fill="#bbf7d0"/>
+          <path d="M11.6 7C9.2 6.2 6 7.5 5 11.4C4.1 15.1 6.2 20.1 9.1 20.8C10.3 21.1 11.2 20.5 12 20.5C12.8 20.5 13.7 21.1 14.9 20.8C17.8 20.1 19.9 15.1 19 11.4C18 7.5 14.8 6.2 12.4 7L12 7.2L11.6 7Z" fill="#fde047" stroke="#fff" stroke-width="1.2"/>
+          <circle cx="9.2" cy="12" r="1.1" fill="#fff" opacity="0.65"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-title" id="hdrTitle">Bản đồ số Điểm vườn táo</div>
+        <div class="brand-sub" id="hdrSub">Phường Nam Đồ Sơn, TP. Hải Phòng</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn-top" id="btnOpenQR" title="Tạo và in mã QR">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3M14 20h6M20 20v0"/></svg>
+        <span class="lbl-hide-sm">Mã QR</span>
+      </button>
+      <button class="btn-top primary" id="btnOpenQuickUpdate" title="Cập nhật nhanh 30 giây">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span class="lbl-hide-sm">Cập nhật vụ</span>
+      </button>
+      <button class="btn-top" id="btnOpenAdmin" title="Quản trị dữ liệu và xuất bản">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="lbl-hide-sm">Quản trị</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="demo-banner" id="demoBanner">
+    <div id="demoBannerText"><strong>Dữ liệu mẫu minh họa:</strong> Tọa độ và số điện thoại hiện tại là giả định. Nhấn Quản trị để nhập dữ liệu thực địa trước khi công bố chính thức.</div>
+    <button id="btnBannerAdmin">Nhập dữ liệu thật</button>
+  </div>
+
+  <main class="workspace">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="kpi-strip">
+        <div class="kpi-box"><div class="kpi-val" id="kpiTotal">0</div><div class="kpi-lbl">Tổng vườn</div></div>
+        <div class="kpi-box"><div class="kpi-val" style="color:#15803d" id="kpiRipe">0</div><div class="kpi-lbl">Đang rộ</div></div>
+        <div class="kpi-box"><div class="kpi-val blue" id="kpiCar">0</div><div class="kpi-lbl">Đỗ ô tô</div></div>
+        <div class="kpi-box"><div class="kpi-val amber" id="kpiPick">0</div><div class="kpi-lbl">Hái tại vườn</div></div>
+      </div>
+
+      <div class="filter-panel">
+        <div class="search-row">
+          <span class="search-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </span>
+          <input type="search" id="searchInput" class="search-input" placeholder="Tìm tên vườn, mã BL-01, khu vực..." />
+          <button id="btnLocateMe" class="btn-gps-sort" title="Tìm vườn gần vị trí hiện tại">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+            Gần tôi
+          </button>
+        </div>
+
+        <div class="chips-scroll" id="statusChips">
+          <button class="chip active" data-status="ALL">Tất cả</button>
+          <button class="chip" data-status="Đang rộ"><span class="dot" style="background:#16a34a"></span>Đang rộ</button>
+          <button class="chip" data-status="Sắp thu hoạch"><span class="dot" style="background:#d97706"></span>Sắp thu</button>
+          <button class="chip" data-status="Còn ít"><span class="dot" style="background:#ea580c"></span>Còn ít</button>
+          <button class="chip" data-status="Tạm hết"><span class="dot" style="background:#64748b"></span>Tạm hết</button>
+          <button class="chip" data-status="Hết vụ"><span class="dot" style="background:#94a3b8"></span>Hết vụ</button>
+        </div>
+
+        <div class="chips-scroll" id="attrChips">
+          <button class="chip" id="chipCar">Ô tô 4-7 chỗ</button>
+          <button class="chip" id="chipPick">Hái tại vườn</button>
+          <button class="chip" id="chipCert">VietGAP / OCOP</button>
+          <button class="chip" id="chipReset" style="display:none;color:#991b1b;border-color:#fecaca;background:#fef2f2;">Xóa lọc</button>
+        </div>
+      </div>
+
+      <div class="list-meta">
+        <span id="resultCount">Đang tải danh sách...</span>
+        <span id="dataSourceTag">Nguồn: Dữ liệu nhúng</span>
+      </div>
+
+      <div class="orchard-list" id="orchardList"></div>
+    </aside>
+
+    <!-- Map Pane -->
+    <section class="map-pane">
+      <div id="leafletMap"></div>
+      <svg id="offlineSvgMap" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet"></svg>
+
+      <div class="map-floating-bar">
+        <div class="map-ctrl-group" role="tablist" aria-label="Chọn lớp bản đồ">
+          <button class="map-tab-btn active" data-layer="osm">Đường phố</button>
+          <button class="map-tab-btn" data-layer="sat">Vệ tinh</button>
+          <button class="map-tab-btn" data-layer="svg">Sơ đồ</button>
+        </div>
+        <div class="map-ctrl-group">
+          <button class="map-tab-btn" id="btnFitAll" title="Hiển thị toàn bộ các điểm vườn">Toàn vùng</button>
+          <button class="map-tab-btn active" id="btnTogglePark" title="Ẩn/hiện bãi đỗ xe">Bãi xe P</button>
+        </div>
+      </div>
+
+      <div class="pick-hint" id="pickHint">
+        <span>Chạm trực tiếp lên bản đồ để lấy tọa độ cổng vườn</span>
+        <button id="btnCancelPick">Hủy</button>
+      </div>
+
+      <div class="map-legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#16a34a"></span>Đang rộ</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#d97706"></span>Sắp thu</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#ea580c"></span>Còn ít</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#64748b"></span>Tạm hết</span>
+        <span class="legend-item"><span class="legend-p">P</span>Bãi đỗ xe</span>
+      </div>
+
+      <div class="map-zoom-controls">
+        <button class="fab-btn" id="btnZoomIn" title="Phóng to">+</button>
+        <button class="fab-btn" id="btnZoomOut" title="Thu nhỏ">-</button>
+      </div>
+
+      <!-- Detail Drawer -->
+      <aside class="detail-drawer" id="detailDrawer" aria-label="Thông tin chi tiết điểm vườn">
+        <div class="drawer-head">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="card-code" id="detCode">BL-01</span>
+            <span class="badge dang_ro" id="detStatus">Đang rộ</span>
+          </div>
+          <button class="btn-close" id="btnCloseDrawer" aria-label="Đóng">×</button>
+        </div>
+        <div class="drawer-body">
+          <div class="gallery-wrap" id="detGallery"></div>
+          <div class="drawer-content">
+            <div class="drawer-title" id="detTitle"></div>
+            <div class="drawer-sub" id="detSub"></div>
+            <div id="detStaleBox" class="stale-box" style="display:none;"></div>
+
+            <div class="fact-grid">
+              <div class="fact-card">
+                <div class="fact-lbl">Khung giờ mở cửa</div>
+                <div class="fact-val" id="detHours"></div>
+              </div>
+              <div class="fact-card">
+                <div class="fact-lbl">Khoảng giá tham khảo</div>
+                <div class="fact-val" id="detPrice"></div>
+              </div>
+              <div class="fact-card">
+                <div class="fact-lbl">Phương tiện tiếp cận</div>
+                <div class="fact-val" id="detCar"></div>
+              </div>
+              <div class="fact-card">
+                <div class="fact-lbl">Cập nhật gần nhất</div>
+                <div class="fact-val" id="detUpdated"></div>
+              </div>
+            </div>
+
+            <div class="action-grid">
+              <a class="btn-action primary" id="btnDirections" target="_blank" rel="noopener noreferrer">Chỉ đường Google Maps</a>
+              <a class="btn-action" id="btnCall">Gọi điện</a>
+              <a class="btn-action blue" id="btnZalo" target="_blank" rel="noopener noreferrer">Nhắn Zalo</a>
+              <button class="btn-action" id="btnSpeak">Nghe giới thiệu</button>
+              <button class="btn-action" id="btnShareOrchard">Mã QR / Chia sẻ</button>
+            </div>
+
+            <div class="section-block">
+              <div class="section-title">Hướng dẫn đường vào &amp; Bãi đỗ xe</div>
+              <div class="section-text" id="detRoad"></div>
+              <div id="detParkWrap"></div>
+            </div>
+
+            <div class="section-block">
+              <div class="section-title">Giới thiệu điểm vườn</div>
+              <div class="section-text" id="detIntro"></div>
+              <div class="card-tags" id="detTags" style="margin-top:8px;"></div>
+            </div>
+
+            <div class="section-block" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="form-help" id="detCoords"></span>
+              <button class="btn-std sm" id="btnDetQuickUpdate">Báo đổi trạng thái</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <nav class="mobile-switcher" aria-label="Chuyển chế độ xem trên điện thoại">
+    <button id="mTabMap" class="active">Bản đồ</button>
+    <button id="mTabList">Danh sách</button>
+  </nav>
+</div>
+
+<!-- Modal: QR Poster Generator -->
+<div class="modal-backdrop" id="qrModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>Tạo &amp; In mã QR thực địa (Quét thật)</h2>
+      <button class="btn-close" data-close="qrModal">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid" style="margin-bottom:10px;">
+        <div class="form-group full">
+          <label for="qrBaseUrl">URL gốc đã xuất bản (dùng tạo mã QR)</label>
+          <input type="url" id="qrBaseUrl" placeholder="Ví dụ: https://vuontao-namdoson.pages.dev/" />
+          <span class="form-help">Sau khi đưa thư mục lên Cloudflare Pages / GitHub Pages / Netlify, dán địa chỉ https tại đây để in bảng mã QR chính thức.</span>
+        </div>
+        <div class="form-group full">
+          <label for="qrTargetSelect">Đối tượng gắn mã QR</label>
+          <select id="qrTargetSelect"></select>
+        </div>
+      </div>
+
+      <div class="qr-poster-card" id="qrPosterPreview">
+        <div class="qr-unit" id="qrPosterUnit">UBND PHƯỜNG NAM ĐỒ SƠN</div>
+        <div class="qr-title" id="qrPosterTitle">Bản đồ số Điểm vườn táo</div>
+        <div class="qr-sub" id="qrPosterSub">TP. Hải Phòng</div>
+        <div class="qr-box" id="qrSvgWrap"></div>
+        <div class="qr-cta">Quét mã xem tình trạng táo, giá tham khảo, bãi đỗ ô tô và chỉ đường đến cổng vườn</div>
+        <div class="qr-url-preview" id="qrUrlText"></div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;">
+        <button class="btn-std primary" id="btnQrDownloadPng">Tải ảnh PNG (1200px)</button>
+        <button class="btn-std" id="btnQrPrintSingle">In thẻ này (A4/A5)</button>
+        <button class="btn-std" id="btnQrPrintAll">In hàng loạt (lưới A4)</button>
+        <button class="btn-std blue" id="btnQrSimulate">Mô phỏng quét mã</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Quick Update (30s) -->
+<div class="modal-backdrop" id="quickUpdateModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>Cập nhật nhanh trạng thái mùa vụ (30 giây)</h2>
+      <button class="btn-close" data-close="quickUpdateModal">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="externalFormWrap" style="display:none;margin-bottom:14px;padding:10px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;">
+        <div style="font-size:13px;font-weight:700;color:#1e40af;margin-bottom:6px;">Đã kết nối biểu mẫu trực tuyến của phường</div>
+        <a id="externalFormLink" target="_blank" rel="noopener noreferrer" class="btn-std blue sm">Mở Google Form cập nhật chính thức</a>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group full">
+          <label for="quOrchard">Chọn điểm vườn</label>
+          <select id="quOrchard"></select>
+        </div>
+        <div class="form-group">
+          <label for="quStatus">Trạng thái hôm nay</label>
+          <select id="quStatus">
+            <option>Đang rộ</option>
+            <option>Sắp thu hoạch</option>
+            <option>Còn ít</option>
+            <option>Tạm hết</option>
+            <option>Hết vụ</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="quHours">Giờ mở cửa</label>
+          <input type="text" id="quHours" placeholder="07:00 - 17:30" />
+        </div>
+        <div class="form-group full">
+          <label for="quPrice">Khoảng giá tham khảo</label>
+          <input type="text" id="quPrice" placeholder="35.000 - 45.000 đ/kg" />
+        </div>
+        <div class="form-group full">
+          <label for="quNote">Ghi chú ngắn (nếu có)</label>
+          <textarea id="quNote" rows="2" placeholder="Ví dụ: Hôm nay táo rộ đẹp, khách đi đoàn nên gọi trước..."></textarea>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+        <button class="btn-std primary" id="btnApplyQuickUpdate">Áp dụng xem trước lên bản đồ</button>
+        <button class="btn-std" id="btnCopyZaloUpdate">Chép tin nhắn gửi Tổ CNSCĐ</button>
+      </div>
+      <p class="form-help" style="margin-top:8px;">Lưu ý: Cập nhật trực tiếp tại đây lưu trong trình duyệt của bạn (chế độ xem trước). Để đồng bộ cho mọi người dân, gửi tin nhắn vừa sao chép cho Tổ công nghệ số cộng đồng hoặc cập nhật qua Google Form / Google Sheets.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Admin & Publishing Studio -->
+<div class="modal-backdrop" id="adminModal">
+  <div class="modal-card wide">
+    <div class="modal-head">
+      <h2>Quản trị dữ liệu &amp; Xuất bản</h2>
+      <button class="btn-close" data-close="adminModal">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="tabs-bar">
+        <button class="tab-pill active" data-atab="list">Danh sách vườn</button>
+        <button class="tab-pill" data-atab="form">Thêm / Sửa điểm vườn</button>
+        <button class="tab-pill" data-atab="sync">Google Sheets &amp; Xuất bản</button>
+        <button class="tab-pill" data-atab="io">Nhập / Xuất tệp</button>
+      </div>
+
+      <!-- Tab: List -->
+      <div class="adm-tab" id="atab-list">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <span class="form-help" id="admListSummary"></span>
+          <button class="btn-std primary sm" id="btnAdmNewOrchard">+ Thêm điểm vườn mới</button>
+        </div>
+        <div class="tbl-wrap">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th>Mã</th>
+                <th>Tên vườn</th>
+                <th>Trạng thái</th>
+                <th>Tọa độ cổng</th>
+                <th>Cập nhật</th>
+                <th>Đồng thuận</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="admTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab: Orchard Form -->
+      <div class="adm-tab" id="atab-form" style="display:none;">
+        <form id="orchardForm">
+          <input type="hidden" id="fEditIdx" value="-1" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="fCode">Mã điểm vườn *</label>
+              <input type="text" id="fCode" required placeholder="BL-11" />
+            </div>
+            <div class="form-group">
+              <label for="fName">Tên nhà vườn / HTX *</label>
+              <input type="text" id="fName" required placeholder="Nhà vườn..." />
+            </div>
+            <div class="form-group">
+              <label for="fArea">Tổ dân phố / Khu vực *</label>
+              <input type="text" id="fArea" required placeholder="Tổ dân phố..." />
+            </div>
+            <div class="form-group">
+              <label for="fVariety">Giống táo</label>
+              <input type="text" id="fVariety" placeholder="Táo Bàng La" value="Táo Bàng La" />
+            </div>
+            <div class="form-group">
+              <label for="fStatus">Trạng thái mùa vụ *</label>
+              <select id="fStatus">
+                <option>Đang rộ</option>
+                <option>Sắp thu hoạch</option>
+                <option>Còn ít</option>
+                <option>Tạm hết</option>
+                <option>Hết vụ</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="fHours">Khung giờ mở cửa</label>
+              <input type="text" id="fHours" placeholder="07:00 - 17:30" />
+            </div>
+            <div class="form-group">
+              <label for="fPrice">Khoảng giá tham khảo</label>
+              <input type="text" id="fPrice" placeholder="35.000 - 45.000 đ/kg" />
+            </div>
+            <div class="form-group">
+              <label for="fPhone">Số điện thoại / Zalo</label>
+              <input type="tel" id="fPhone" placeholder="09xxxxxxxx" />
+            </div>
+            <div class="form-group">
+              <label for="fCar">Loại xe vào được *</label>
+              <select id="fCar">
+                <option>Ô tô 4-7 chỗ</option>
+                <option>Xe máy</option>
+                <option>Gửi xe ngoài trục</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="fPark">Mã bãi đỗ xe gần nhất</label>
+              <select id="fPark"></select>
+            </div>
+            <div class="form-group">
+              <label for="fPick">Hái trải nghiệm tại vườn</label>
+              <select id="fPick">
+                <option>Có</option>
+                <option>Không</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="fCert">Chứng nhận chất lượng</label>
+              <select id="fCert">
+                <option>Không</option>
+                <option>VietGAP</option>
+                <option>OCOP 3 sao</option>
+                <option>OCOP 4 sao</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="fLat">Vĩ độ GPS (cổng vườn) *</label>
+              <input type="number" step="0.000001" id="fLat" required placeholder="20.727500" />
+            </div>
+            <div class="form-group">
+              <label for="fLng">Kinh độ GPS (cổng vườn) *</label>
+              <input type="number" step="0.000001" id="fLng" required placeholder="106.762800" />
+            </div>
+            <div class="form-group full" style="flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center;">
+              <button type="button" class="btn-std blue sm" id="btnFormGetGps">Lấy GPS hiện tại tại cổng vườn</button>
+              <button type="button" class="btn-std sm" id="btnFormPickOnMap">Chấm trực tiếp trên bản đồ</button>
+              <span class="form-help">Lưu ý: chấm ngay tại cổng tiếp giáp đường cứng, tránh chấm giữa ruộng.</span>
+            </div>
+            <div class="form-group full">
+              <label for="fAmen">Tiện ích (ngăn cách bằng dấu chấm phẩy ;)</label>
+              <input type="text" id="fAmen" placeholder="Chuyển khoản; Đóng thùng; Đặt đoàn" />
+            </div>
+            <div class="form-group full">
+              <label for="fRoad">Ghi chú đường vào</label>
+              <input type="text" id="fRoad" placeholder="Đi thẳng trục chính 150m..." />
+            </div>
+            <div class="form-group full">
+              <label for="fIntro">Giới thiệu ngắn</label>
+              <textarea id="fIntro" rows="2"></textarea>
+            </div>
+            <div class="form-group full">
+              <label for="fImgs">Đường dẫn ảnh thực tế (nếu có, ngăn dấu ;)</label>
+              <input type="text" id="fImgs" placeholder="https://.../anh1.jpg; https://.../anh2.jpg" />
+            </div>
+            <div class="form-group full">
+              <label style="display:flex;align-items:center;gap:8px;font-weight:700;color:#14532d;cursor:pointer;">
+                <input type="checkbox" id="fConsent" style="width:17px;height:17px;" />
+                Đã có xác nhận đồng thuận công khai thông tin của chủ vườn
+              </label>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:14px;">
+            <button type="submit" class="btn-std primary">Lưu điểm vườn</button>
+            <button type="button" class="btn-std" id="btnCancelForm">Hủy bỏ</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tab: Sync & Publish Config -->
+      <div class="adm-tab" id="atab-sync" style="display:none;">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="cfgTitle">Tiêu đề bản đồ</label>
+            <input type="text" id="cfgTitle" />
+          </div>
+          <div class="form-group">
+            <label for="cfgSub">Địa bàn / Phụ đề</label>
+            <input type="text" id="cfgSub" />
+          </div>
+          <div class="form-group">
+            <label for="cfgUnit">Tên đơn vị trên thẻ QR</label>
+            <input type="text" id="cfgUnit" />
+          </div>
+          <div class="form-group">
+            <label for="cfgStale">Ngưỡng cảnh báo quá hạn (ngày)</label>
+            <input type="number" id="cfgStale" min="1" max="60" value="7" />
+          </div>
+          <div class="form-group full">
+            <label for="cfgBaseUrl">URL gốc đã xuất bản (dùng tạo mã QR)</label>
+            <input type="url" id="cfgBaseUrl" placeholder="https://vuontao-namdoson.pages.dev/" />
+          </div>
+          <div class="form-group full">
+            <label for="cfgSheetUrl">URL Google Sheets xuất bản dạng CSV công khai (tùy chọn)</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="url" id="cfgSheetUrl" style="flex:1;min-width:220px;" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" />
+              <button type="button" class="btn-std blue" id="btnTestSheet">Tải thử CSV</button>
+            </div>
+            <span class="form-help">Trong Google Sheets: Tệp -> Chia sẻ -> Xuất bản lên web -> chọn tab dữ liệu công khai, định dạng .csv.</span>
+          </div>
+          <div class="form-group full">
+            <label for="cfgFormUrl">URL Google Form cập nhật nhanh 30 giây (tùy chọn)</label>
+            <input type="url" id="cfgFormUrl" placeholder="https://forms.gle/..." />
+          </div>
+          <div class="form-group full">
+            <label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;">
+              <input type="checkbox" id="cfgIsDemo" style="width:17px;height:17px;" />
+              Hiển thị thanh cảnh báo "Dữ liệu mẫu minh họa" (bỏ chọn khi đã thay dữ liệu thực địa)
+            </label>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+          <button class="btn-std primary" id="btnSaveCfg">Lưu cấu hình</button>
+          <button class="btn-std blue" id="btnExportBundledHtml">Tải index.html đã nhúng sẵn dữ liệu &amp; cấu hình</button>
+        </div>
+        <div class="section-block">
+          <div class="section-title">Quy trình xuất bản nhanh (không tốn phí máy chủ)</div>
+          <div class="section-text" style="font-size:13px;">
+            1. Nhập dữ liệu thực địa và bỏ chọn "Dữ liệu mẫu minh họa".<br/>
+            2. Nhấn <strong>Tải index.html đã nhúng sẵn dữ liệu &amp; cấu hình</strong> (hoặc xuất <code>vuon_tao.json</code>).<br/>
+            3. Tải thư mục chứa tệp lên <strong>Cloudflare Pages</strong>, <strong>Netlify Drop</strong> hoặc <strong>GitHub Pages</strong> để có đường dẫn <code>https://</code> miễn phí.<br/>
+            4. Dán đường dẫn <code>https://</code> vừa có vào mục <strong>Mã QR</strong> để tải ảnh PNG hoặc in bảng A4/A5 gắn ngoài thực địa.
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Import/Export -->
+      <div class="adm-tab" id="atab-io" style="display:none;">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="border:1.5px dashed #94a3b8;border-radius:12px;padding:16px;background:var(--surface-soft);">
+            <div style="font-weight:700;margin-bottom:6px;">Nhập dữ liệu từ tệp CSV hoặc JSON</div>
+            <div class="form-help" style="margin-bottom:10px;">Hỗ trợ tệp CSV UTF-8 xuất từ Excel mẫu (<code>mau_quan_ly_vuon_tao.xlsx</code>) hoặc tệp <code>vuon_tao.json</code>. Tự động bỏ qua hộ chưa đồng thuận công khai nếu cột <code>dong_thuan_cong_khai</code> là "Không".</div>
+            <input type="file" id="fileImportInput" accept=".json,.csv,text/csv,application/json" />
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="btn-std primary" id="btnExportJson">Xuất vuon_tao.json</button>
+            <button class="btn-std" id="btnExportCsv">Xuất vuon_tao.csv (mở bằng Excel)</button>
+            <button class="btn-std blue" id="btnExportBundledHtml2">Xuất index.html hoàn chỉnh</button>
+            <button class="btn-std danger" id="btnResetDemo">Khôi phục dữ liệu mẫu ban đầu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Print Area -->
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
+
+<script id="embeddedData" type="application/json">{"meta": {"title": "Bản đồ số Điểm vườn táo", "subtitle": "Phường Nam Đồ Sơn, TP. Hải Phòng", "unitName": "UBND phường Nam Đồ Sơn", "department": "Phòng Văn hóa - Xã hội", "isDemoData": true, "demoNotice": "Đang hiển thị dữ liệu mẫu minh họa (tọa độ và số điện thoại giả định). Mở mục Quản trị để nhập dữ liệu thực địa trước khi công bố chính thức.", "baseUrl": "", "googleSheetCsvUrl": "", "googleFormUrl": "", "center": {"lat": 20.7275, "lng": 106.7635, "zoom": 15}, "staleDays": 7, "updatedAt": "2026-12-17"}, "parkings": [{"ma_bai_xe": "P1", "ten_bai_xe": "Bãi đỗ xe mẫu P1 - Trục đường chính", "loai_xe": "Ô tô 4-16 chỗ, xe máy", "suc_chua": 25, "phi": "Miễn phí (mẫu)", "lat": 20.7281, "lng": 106.7638, "ghi_chu": "Vị trí mẫu phục vụ cụm vườn phía Bắc Bàng La, cách cổng vườn BL-01 khoảng 150m."}, {"ma_bai_xe": "P2", "ten_bai_xe": "Bãi đỗ xe mẫu P2 - Nhà văn hóa khu dân cư", "loai_xe": "Ô tô 4-7 chỗ, xe máy", "suc_chua": 15, "phi": "Miễn phí (mẫu)", "lat": 20.7239, "lng": 106.7669, "ghi_chu": "Vị trí mẫu phục vụ cụm vườn đường nội đồng, đi bộ 150-250m vào các vườn."}, {"ma_bai_xe": "P3", "ten_bai_xe": "Bãi đỗ xe mẫu P3 - Đầu đường liên khu Tây", "loai_xe": "Ô tô 4-7 chỗ, xe máy", "suc_chua": 12, "phi": "Miễn phí (mẫu)", "lat": 20.7306, "lng": 106.7582, "ghi_chu": "Vị trí mẫu phục vụ cụm vườn phía Tây và dọc tuyến kênh."}], "orchards": [{"ma_vuon": "BL-01", "ten_vuon": "Nhà vườn Minh Khôi (mẫu)", "khu_vuc": "Khu vực Bàng La (mẫu 1)", "giong_tao": "Táo Bàng La", "trang_thai": "Đang rộ", "gio_mo_cua": "07:00 - 17:30", "gia_tham_khao": "35.000 - 45.000 đ/kg", "sdt": "0900000101", "zalo": "0900000101", "xe_vao": "Ô tô 4-7 chỗ", "ma_bai_xe": "P1", "hai_tai_vuon": "Có", "chung_nhan": "VietGAP", "tien_ich": "Chuyển khoản; Đóng thùng; Đặt đoàn", "lat": 20.7275, "lng": 106.7628, "ghi_chu_duong": "Đi thẳng trục đường chính vào 150m, cổng lưới xanh bên phải.", "gioi_thieu": "Vườn mẫu gần đường cứng, thuận tiện cho khách đi ô tô nhỏ và gia đình hái trải nghiệm.", "anh_url": "", "ngay_cap_nhat": "2026-12-16", "dong_thuan_cong_khai": "Có"}, {"ma_vuon": "BL-02", "ten_vuon": "Vườn táo HTX Bàng La (mẫu)", "khu_vuc": "Khu vực Bàng La (mẫu 1)", "giong_tao": "Táo Bàng La", "trang_thai": "Đang rộ", "gio_mo_cua": "06:30 - 18:00", "gia_tham_khao": "40.000 - 50.000 đ/kg", "sdt": "0900000102", "zalo": "0900000102", "xe_vao": "Ô tô 4-7 chỗ", "ma_bai_xe": "P1", "hai_tai_vuon": "Có", "chung_nhan": "OCOP 3 sao", "tien_ich": "Chuyển khoản; Đóng thùng; Đặt đoàn", "lat": 20.7292, "lng": 106.7654, "ghi_chu_duong": "Cách bãi đỗ P1 khoảng 80m, có biển chỉ dẫn tạm ngoài ngã ba.", "gioi_thieu": "Điểm tập kết mẫu của hợp tác xã, hỗ trợ đóng hộp quà tặng gửi xa.", "anh_url": "", "ngay_cap_nhat": "2026-12-16", "dong_thuan_cong_khai": "Có"}, {"ma_vuon": "BL-03", "ten_vuon": "Vườn táo gia đình Hải An (mẫu)", "khu_vuc": "Khu vực Bàng La (mẫu 2)", "giong_tao": "Táo Bàng La", "trang_thai": "Đang rộ", "gio_mo_cua": "07:30 - 17:00", "gia_tham_khao": "30.000 - 40.000 đ/kg", "sdt": "0900000103", "zalo": "0900000103", "xe_vao": "Xe máy", "ma_bai_xe": "P2", "hai_tai_vuon": "Có", "chung_nhan": "Không", "tien_ich": "Chuyển khoản", "lat": 20.7248, "lng": 106.7681, "ghi_chu_duong": "Gửi ô tô tại bãi P2 rồi đi bộ 200m theo đường bê tông nội đồng.", "gioi_thieu": "Không gian vườn yên tĩnh, có bàn ghế nghỉ chân cho khách lớn tuổi.", "anh_url": "", "ngay_cap_nhat": "2026-12-15", "dong_thuan_cong_khai": "Có"}, {"ma_vuon": "BL-04", "ten_vuon": "Vườn táo Thanh Bình (mẫu)", "khu_vuc": "Khu vực Bàng La (mẫu 2)", "giong_tao": "Táo Bàng La, Táo đại", "trang_thai": "Sắp thu hoạch", "gio_mo_cua": "08:00 - 17:00", "gia_tham_khao": "Dự kiến 35.000 đ/kg", "sdt": "0900000104", "zalo": "0900000104", "xe_vao": "Gửi xe ngoài trục", "ma_bai_xe": "P2", "hai_tai_vuon": "Không", "chung_nhan": "VietGAP", "tien_ich": "Đóng thùng; Đặt đoàn", "lat": 20.7231, "lng": 106.7642, "ghi_chu_duong": "Đường nhánh hẹp 2m, khuyến cáo gửi ô tô ngoài bãi P2.", "gioi_thieu": "Dự kiến mở đón khách đại trà sau 5 đến 7 ngày nữa, nhận đặt trước theo đoàn.", "anh_url": "", "ngay_cap_nhat": "2026-12-15", "dong_thuan_cong_khai": "Có"}, {"ma_vuon": "BL-05", "ten_vuon": "Nhà vườn Phương Đông (mẫu)", "khu_vuc": "Khu vực Bàng La (mẫu 3)", "giong_tao": "Táo Bàng La", "trang_thai": "Còn ít", "gio_mo_cua": "07:00 - 16:30", "gia_tham_khao": "35.000 - 45.000 đ/kg", "sdt": "0900000105", "zalo": "0900000105", "xe_vao": "Ô tô 4-7 chỗ", "ma_bai_xe": "P3", "hai_tai_vuon": "Có", "chung_nhan": "Không", "tien_ich": "Chuyển khoản; Đóng thùng", "lat": 20.7314, "lng": 106.7595, "ghi_chu_duong": "Cổng sát đường bê tông liên khu, xe 7 chỗ quay đầu được trước cổng.", "gioi_thieu": "Đợt táo đầu vụ đã hái gần hết, nên gọi xác nhận trước khi đến cuối buổi chiều.", "anh_url": "", "ngay_cap_nhat": "2026-12-16", "dong_thuan_cong_khai": "Có"}, {"ma_vuon": "BL-06", "ten_vuon": "Vườn táo Ven Kênh (mẫu)", "khu_vuc": "Khu vực Bàng La (mẫu 3)", "giong_tao": "Táo Bàng La", "trang_thai": "Tạm hết", "gio_mo_cua": "Nghỉ đón khách", "gia_tham_khao": "35.000 - 40.000 đ/kg", "sdt": "0900000106", "zalo": "0900000106", "xe_vao": "Xe máy", "ma_bai_xe": "P3", "hai_tai_vuon": "Không", "chung_nhan": "Không", "tien_ich": "Chuyển khoản", "lat": 20.7263, "lng": 106.7574, "ghi_chu_duong": "Đường bờ kênh rộng 2,5m, đi xe máy thuận lợi.", "gioi_thieu": "Đang chờ lứa táo kế tiếp chín rộ, dự kiến mở lại cuối tuần sau.", "anh_url": "", "ngay_cap_nhat": "2026-12-14", "dong_thuan_cong_khai": "Có"}, {"ma_vuon": "BL-07", "ten_vuon": "Vườn táo Tân Đức (mẫu)", "khu_vuc": "Khu vực lân cận (mẫu)", "giong_tao": "Táo Bàng La, Táo chua", "trang_thai": "Đang rộ", "gio_mo_cua": "07:00 - 17:30", "gia_tham_khao": "30.000 - 40.000 đ/kg", "sdt": "0900000107", "zalo": "0900000107", "xe_vao": "Ô tô 4-7 chỗ", "ma_bai_xe": "P1", "hai_tai_vuon": "Có", "chung_nhan": "VietGAP", "tien_ich": "Chuyển khoản; Đặt đoàn", "lat": 20.7329, "lng": 106.7667, "ghi_chu_duong": "Ngay sau cổng chào khu dân cư, có khoảng sân rộng đỗ 3 xe 4-7 chỗ.", "gioi_thieu": "Vườn rộng, lối đi sạch sẽ, phù hợp khách gia đình cuối tuần.", "anh_url": "", "ngay_cap_nhat": "2026-12-16", "dong_thuan_cong_khai": "Có"}, {"ma_vuon": "BL-08", "ten_vuon": "Nhà vườn Hòa Bình (mẫu)", "khu_vuc": "Khu vực Bàng La (mẫu 2)", "giong_tao": "Táo Bàng La", "trang_thai": "Đang rộ", "gio_mo_cua": "07:30 - 17:00", "gia_tham_khao": "35.000 - 45.000 đ/kg", "sdt": "0900000108", "zalo": "0900000108", "xe_vao": "Gửi xe ngoài trục", "ma_bai_xe": "P2", "hai_tai_vuon": "Có", "chung_nhan": "Không", "tien_ich": "Chuyển khoản", "lat": 20.7219, "lng": 106.7695, "ghi_chu_duong": "Đi qua cầu nhỏ rồi rẽ trái 100m, ô tô đậu tại P2.", "gioi_thieu": "Điểm vườn mẫu quá 7 ngày chưa cập nhật để kiểm thử cảnh báo Liên hệ trước khi đến.", "anh_url": "", "ngay_cap_nhat": "2026-12-07", "dong_thuan_cong_khai": "Có"}, {"ma_vuon": "BL-09", "ten_vuon": "Vườn táo Sơn Hải (mẫu)", "khu_vuc": "Khu vực lân cận (mẫu)", "giong_tao": "Táo Bàng La", "trang_thai": "Hết vụ", "gio_mo_cua": "Đã kết thúc vụ", "gia_tham_khao": "Không bán", "sdt": "0900000109", "zalo": "0900000109", "xe_vao": "Xe máy", "ma_bai_xe": "P3", "hai_tai_vuon": "Không", "chung_nhan": "Không", "tien_ich": "", "lat": 20.7299, "lng": 106.7558, "ghi_chu_duong": "Đường đất cứng, chỉ mở đón khách vào vụ chính năm sau.", "gioi_thieu": "Vườn mẫu đã kết thúc thu hoạch vụ này, hiển thị để người dân khỏi đi nhầm.", "anh_url": "", "ngay_cap_nhat": "2026-12-14", "dong_thuan_cong_khai": "Có"}, {"ma_vuon": "BL-10", "ten_vuon": "Vườn táo Xuân Lộc (mẫu)", "khu_vuc": "Khu vực Bàng La (mẫu 1)", "giong_tao": "Táo Bàng La", "trang_thai": "Còn ít", "gio_mo_cua": "07:00 - 17:00", "gia_tham_khao": "40.000 - 50.000 đ/kg", "sdt": "0900000110", "zalo": "0900000110", "xe_vao": "Ô tô 4-7 chỗ", "ma_bai_xe": "P1", "hai_tai_vuon": "Có", "chung_nhan": "OCOP 3 sao", "tien_ich": "Chuyển khoản; Đóng thùng; Đặt đoàn", "lat": 20.7285, "lng": 106.7609, "ghi_chu_duong": "Gần ngã tư trục đường chính, có chỗ tránh xe thuận tiện.", "gioi_thieu": "Quả giòn, có bán kèm táo đóng thùng 5kg/10kg mang biếu.", "anh_url": "", "ngay_cap_nhat": "2026-12-15", "dong_thuan_cong_khai": "Có"}]}</script>
+<script>
+/* =====================================================================
+   1. PURE-JS ISO/IEC 18004 QR CODE ENCODER (Versions 1..10, EC Level M)
+   Offline, zero external dependency, reliably scannable by phones/Zalo.
+   ===================================================================== */
+const QREncoder = (() => {
+  const EXP = new Uint8Array(512);
+  const LOG = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    EXP[i] = x;
+    LOG[x] = i;
+    x <<= 1;
+    if (x & 0x100) x ^= 0x11D;
+  }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+  const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+
+  function rsGen(deg) {
+    let g = [1];
+    for (let i = 0; i < deg; i++) {
+      const ng = new Array(g.length + 1).fill(0);
+      const root = EXP[i];
+      for (let j = 0; j < g.length; j++) {
+        ng[j] ^= g[j];
+        ng[j + 1] ^= gfMul(g[j], root);
+      }
+      g = ng;
+    }
+    return g;
+  }
+
+  function rsEncode(data, ecLen) {
+    const g = rsGen(ecLen);
+    const msg = new Uint8Array(data.length + ecLen);
+    msg.set(data, 0);
+    for (let i = 0; i < data.length; i++) {
+      const coef = msg[i];
+      if (coef !== 0) {
+        for (let j = 1; j < g.length; j++) msg[i + j] ^= gfMul(g[j], coef);
+      }
+    }
+    return msg.slice(data.length);
+  }
+
+  const ALIGN_POS = {
+    1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30],
+    6: [6, 34], 7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50]
+  };
+  // [ecPerBlock, g1Blocks, g1Data, g2Blocks, g2Data, remainderBits]
+  const RS_M = {
+    1: [10, 1, 16, 0, 0, 0],
+    2: [16, 1, 28, 0, 0, 7],
+    3: [26, 1, 44, 0, 0, 7],
+    4: [18, 2, 32, 0, 0, 7],
+    5: [24, 2, 43, 0, 0, 7],
+    6: [16, 4, 27, 0, 0, 7],
+    7: [18, 4, 31, 0, 0, 0],
+    8: [22, 2, 38, 2, 39, 0],
+    9: [22, 3, 36, 2, 37, 0],
+    10: [26, 4, 43, 1, 44, 0]
+  };
+
+  function bchFormat(ecBits, mask) {
+    const data = (ecBits << 3) | mask;
+    let rem = data << 10;
+    for (let i = 4; i >= 0; i--) {
+      if ((rem >> (i + 10)) & 1) rem ^= (0b10100110111 << i);
+    }
+    return ((data << 10) | rem) ^ 0b101010000010010;
+  }
+
+  function bchVersion(v) {
+    let rem = v << 12;
+    for (let i = 5; i >= 0; i--) {
+      if ((rem >> (i + 12)) & 1) rem ^= (0b1111100100101 << i);
+    }
+    return (v << 12) | rem;
+  }
+
+  function encodeUTF8(str) {
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(str);
+    const out = [];
+    for (let i = 0; i < str.length; i++) {
+      let c = str.charCodeAt(i);
+      if (c < 128) out.push(c);
+      else if (c < 2048) out.push(192 | (c >> 6), 128 | (c & 63));
+      else out.push(224 | (c >> 12), 128 | ((c >> 6) & 63), 128 | (c & 63));
+    }
+    return new Uint8Array(out);
+  }
+
+  function maskCond(m, r, c) {
+    switch (m) {
+      case 0: return (r + c) % 2 === 0;
+      case 1: return r % 2 === 0;
+      case 2: return c % 3 === 0;
+      case 3: return (r + c) % 3 === 0;
+      case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+      case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+      case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+      case 7: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+    }
+  }
+
+  function calcPenalty(mat, size) {
+    let score = 0;
+    // Rule 1: adjacent runs >= 5
+    for (let r = 0; r < size; r++) {
+      let run = 1;
+      for (let c = 1; c < size; c++) {
+        if (mat[r][c] === mat[r][c - 1]) {
+          run++;
+          if (run === 5) score += 3;
+          else if (run > 5) score += 1;
+        } else run = 1;
+      }
+    }
+    for (let c = 0; c < size; c++) {
+      let run = 1;
+      for (let r = 1; r < size; r++) {
+        if (mat[r][c] === mat[r - 1][c]) {
+          run++;
+          if (run === 5) score += 3;
+          else if (run > 5) score += 1;
+        } else run = 1;
+      }
+    }
+    // Rule 2: 2x2 blocks
+    for (let r = 0; r < size - 1; r++) {
+      for (let c = 0; c < size - 1; c++) {
+        const v = mat[r][c];
+        if (v === mat[r][c + 1] && v === mat[r + 1][c] && v === mat[r + 1][c + 1]) score += 3;
+      }
+    }
+    // Rule 4: dark ratio
+    let dark = 0;
+    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (mat[r][c]) dark++;
+    const pct = (dark * 100) / (size * size);
+    score += Math.floor(Math.abs(pct - 50) / 5) * 10;
+    return score;
+  }
+
+  function makeMatrix(text) {
+    const bytes = encodeUTF8(String(text || ''));
+    let version = 1;
+    let found = false;
+    for (let v = 1; v <= 10; v++) {
+      const [, g1b, g1d, g2b, g2d] = RS_M[v];
+      const dataCw = g1b * g1d + g2b * g2d;
+      const hdrBits = v <= 9 ? 12 : 20;
+      const maxBytes = Math.floor((dataCw * 8 - hdrBits) / 8);
+      if (bytes.length <= maxBytes) {
+        version = v;
+        found = true;
+        break;
+      }
+    }
+    if (!found) throw new Error('URL quá dài cho mã QR (tối đa 213 byte UTF-8).');
+
+    const [ecLen, g1b, g1d, g2b, g2d, remBits] = RS_M[version];
+    const totalDataCw = g1b * g1d + g2b * g2d;
+
+    // Bit buffer
+    const bits = [];
+    const pushBits = (val, len) => {
+      for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+    };
+    pushBits(0b0100, 4); // Byte mode
+    pushBits(bytes.length, version <= 9 ? 8 : 16);
+    for (let i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+    const maxBits = totalDataCw * 8;
+    const term = Math.min(4, maxBits - bits.length);
+    for (let i = 0; i < term; i++) bits.push(0);
+    while (bits.length % 8 !== 0) bits.push(0);
+
+    const dataCw = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let b = 0;
+      for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+      dataCw.push(b);
+    }
+    const pads = [0xEC, 0x11];
+    let p = 0;
+    while (dataCw.length < totalDataCw) dataCw.push(pads[p++ & 1]);
+
+    // Split into RS blocks & interleave
+    const blocks = [];
+    let offset = 0;
+    for (let i = 0; i < g1b; i++) {
+      const d = dataCw.slice(offset, offset + g1d);
+      offset += g1d;
+      blocks.push({ d, ec: rsEncode(new Uint8Array(d), ecLen) });
+    }
+    for (let i = 0; i < g2b; i++) {
+      const d = dataCw.slice(offset, offset + g2d);
+      offset += g2d;
+      blocks.push({ d, ec: rsEncode(new Uint8Array(d), ecLen) });
+    }
+    const finalBytes = [];
+    const maxDataLen = Math.max(g1d, g2d);
+    for (let i = 0; i < maxDataLen; i++) {
+      for (const b of blocks) if (i < b.d.length) finalBytes.push(b.d[i]);
+    }
+    for (let i = 0; i < ecLen; i++) {
+      for (const b of blocks) finalBytes.push(b.ec[i]);
+    }
+    const stream = [];
+    for (const byte of finalBytes) {
+      for (let i = 7; i >= 0; i--) stream.push((byte >> i) & 1);
+    }
+    for (let i = 0; i < remBits; i++) stream.push(0);
+
+    const size = 17 + 4 * version;
+    const base = Array.from({ length: size }, () => new Array(size).fill(0));
+    const fixed = Array.from({ length: size }, () => new Array(size).fill(false));
+
+    const setFixed = (r, c, v) => {
+      if (r >= 0 && r < size && c >= 0 && c < size) {
+        base[r][c] = v ? 1 : 0;
+        fixed[r][c] = true;
+      }
+    };
+
+    // Finder patterns + separators
+    const drawFinder = (r0, c0) => {
+      for (let r = -1; r <= 7; r++) {
+        for (let c = -1; c <= 7; c++) {
+          const rr = r0 + r, cc = c0 + c;
+          if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+          const inOuter = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+          const dark = inOuter && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+          setFixed(rr, cc, dark);
+        }
+      }
+    };
+    drawFinder(0, 0);
+    drawFinder(0, size - 7);
+    drawFinder(size - 7, 0);
+
+    // Alignment patterns
+    const pos = ALIGN_POS[version];
+    for (const r of pos) {
+      for (const c of pos) {
+        if ((r <= 8 && c <= 8) || (r <= 8 && c >= size - 9) || (r >= size - 9 && c <= 8)) continue;
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            const dark = Math.max(Math.abs(dr), Math.abs(dc)) === 2 || (dr === 0 && dc === 0);
+            setFixed(r + dr, c + dc, dark);
+          }
+        }
+      }
+    }
+
+    // Timing patterns
+    for (let i = 8; i < size - 8; i++) {
+      setFixed(6, i, i % 2 === 0);
+      setFixed(i, 6, i % 2 === 0);
+    }
+
+    // Reserve format areas + dark module
+    for (let i = 0; i <= 8; i++) {
+      if (!fixed[8][i]) setFixed(8, i, false);
+      if (!fixed[i][8]) setFixed(i, 8, false);
+    }
+    for (let i = 0; i < 8; i++) {
+      setFixed(8, size - 1 - i, false);
+      setFixed(size - 1 - i, 8, false);
+    }
+    setFixed(4 * version + 9, 8, true);
+
+    // Version info for v >= 7
+    if (version >= 7) {
+      const vi = bchVersion(version);
+      for (let i = 0; i < 18; i++) {
+        const bit = (vi >> i) & 1;
+        const r = Math.floor(i / 3);
+        const c = size - 11 + (i % 3);
+        setFixed(r, c, bit);
+        setFixed(c, r, bit);
+      }
+    }
+
+    // Place data bits (zigzag)
+    let bi = 0;
+    let upward = true;
+    for (let col = size - 1; col > 0; col -= 2) {
+      if (col === 6) col--;
+      for (let i = 0; i < size; i++) {
+        const r = upward ? (size - 1 - i) : i;
+        for (let k = 0; k < 2; k++) {
+          const c = col - k;
+          if (!fixed[r][c]) {
+            base[r][c] = bi < stream.length ? stream[bi++] : 0;
+          }
+        }
+      }
+      upward = !upward;
+    }
+
+    // Try all 8 masks, pick lowest penalty
+    let bestMat = null;
+    let bestScore = Infinity;
+    for (let m = 0; m < 8; m++) {
+      const mat = base.map((row, r) => row.map((v, c) => (!fixed[r][c] && maskCond(m, r, c)) ? (v ^ 1) : v));
+      const fmt = bchFormat(0, m); // EC level M = 00
+      for (let i = 0; i <= 5; i++) mat[8][i] = (fmt >> (14 - i)) & 1;
+      mat[8][7] = (fmt >> 8) & 1;
+      mat[8][8] = (fmt >> 7) & 1;
+      mat[7][8] = (fmt >> 6) & 1;
+      for (let i = 0; i <= 5; i++) mat[5 - i][8] = (fmt >> (5 - i)) & 1;
+      // Mirror copy
+      for (let i = 0; i < 8; i++) mat[8][size - 1 - i] = (fmt >> i) & 1;
+      for (let i = 0; i < 7; i++) mat[size - 1 - i][8] = (fmt >> (14 - i)) & 1;
+      mat[4 * version + 9][8] = 1;
+
+      const sc = calcPenalty(mat, size);
+      if (sc < bestScore) { bestScore = sc; bestMat = mat; }
+    }
+    return bestMat;
+  }
+
+  function toSVG(text, quiet = 4, darkColor = '#0f172a') {
+    const mat = makeMatrix(text);
+    const n = mat.length;
+    const dim = n + quiet * 2;
+    let d = '';
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (mat[r][c]) d += `M${c + quiet},${r + quiet}h1v1h-1z`;
+      }
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" width="100%" height="100%" shape-rendering="crispEdges"><rect width="${dim}" height="${dim}" fill="#fff"/><path d="${d}" fill="${darkColor}"/></svg>`;
+  }
+
+  function drawToCanvas(ctx, text, x, y, sizePx, quiet = 4, darkColor = '#0f172a') {
+    const mat = makeMatrix(text);
+    const n = mat.length;
+    const dim = n + quiet * 2;
+    const cell = sizePx / dim;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(x, y, sizePx, sizePx);
+    ctx.fillStyle = darkColor;
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (mat[r][c]) {
+          ctx.fillRect(
+            Math.floor(x + (c + quiet) * cell),
+            Math.floor(y + (r + quiet) * cell),
+            Math.ceil(cell),
+            Math.ceil(cell)
+          );
+        }
+      }
+    }
+  }
+
+  return { makeMatrix, toSVG, drawToCanvas };
+})();
+
+/* =====================================================================
+   2. STATE, CONSTANTS & HELPERS
+   ===================================================================== */
+const STORAGE_KEY = 'namdoson_vuontao_data_v2';
+const STATUS_META = {
+  'Đang rộ':       { cls: 'dang_ro',       color: '#16a34a', short: 'R', rank: 1 },
+  'Sắp thu hoạch': { cls: 'sap_thu_hoach', color: '#d97706', short: 'S', rank: 2 },
+  'Còn ít':        { cls: 'con_it',        color: '#ea580c', short: 'Í', rank: 3 },
+  'Tạm hết':       { cls: 'tam_het',       color: '#64748b', short: 'T', rank: 4 },
+  'Hết vụ':        { cls: 'het_vu',        color: '#94a3b8', short: 'H', rank: 5 }
+};
+
+let state = {
+  data: null,
+  sourceLabel: 'Dữ liệu nhúng',
+  filters: { q: '', status: 'ALL', car: false, pick: false, cert: false, sortNearest: false },
+  selectedCode: null,
+  userLoc: null,
+  mapMode: 'osm', // osm | sat | svg
+  showParking: true,
+  leaflet: null,
+  tileLayers: {},
+  markerLayer: null,
+  parkLayer: null,
+  routeLayer: null,
+  userMarker: null,
+  svgPan: { x: 0, y: 0, scale: 1 },
+  pickCoordMode: false,
+  galleryIdx: 0,
+  speaking: false
+};
+
+const $ = (id) => document.getElementById(id);
+
+function showToast(msg, ms = 3200) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), ms);
+}
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function daysSince(dateStr) {
+  if (!dateStr) return 999;
+  const s = String(dateStr).trim();
+  let dt;
+  const dm = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (dm) dt = new Date(Number(dm[3]), Number(dm[2]) - 1, Number(dm[1]));
+  else dt = new Date(s);
+  if (isNaN(dt.getTime())) return 999;
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  dt.setHours(0, 0, 0, 0);
+  return Math.floor((now - dt) / 86400000);
+}
+
+function formatDateVN(dateStr) {
+  if (!dateStr) return 'Chưa rõ';
+  const m = String(dateStr).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+  return dateStr;
+}
+
+function todayISO() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+function isStale(o) {
+  if (o.trang_thai === 'Hết vụ') return false;
+  const limit = Number(state.data?.meta?.staleDays || 7);
+  return daysSince(o.ngay_cap_nhat) > limit;
+}
+
+function haversineKm(lat1, lng1, lat2, lng2) {
+  const R = 6371;
+  const toRad = (d) => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function normalizePhone(p) {
+  return String(p || '').replace(/[^0-9]/g, '');
+}
+
+function getEffectiveBaseUrl() {
+  const configured = (state.data?.meta?.baseUrl || '').trim();
+  if (configured) return configured.split('?')[0].split('#')[0];
+  if (location.protocol.startsWith('http')) return location.origin + location.pathname;
+  return 'https://vuontao-namdoson.pages.dev/';
+}
+
+/* =====================================================================
+   3. CSV PARSER & DATA LOADING
+   ===================================================================== */
+function parseCSV(text) {
+  const clean = text.replace(/^\uFEFF/, '');
+  const rows = [];
+  let row = [], cell = '', inQ = false;
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i], nxt = clean[i + 1];
+    if (inQ) {
+      if (ch === '"' && nxt === '"') { cell += '"'; i++; }
+      else if (ch === '"') inQ = false;
+      else cell += ch;
+    } else {
+      if (ch === '"') inQ = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\r' && nxt === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; i++; }
+      else if (ch === '\n' || ch === '\r') { row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+  }
+  if (cell.length || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(c => String(c).trim() !== ''));
+}
+
+const COL_MAP = {
+  'ma_vuon': 'ma_vuon', 'mã vườn': 'ma_vuon', 'mã điểm vườn': 'ma_vuon', 'code': 'ma_vuon',
+  'ten_vuon': 'ten_vuon', 'tên nhà vườn / htx': 'ten_vuon', 'tên vườn': 'ten_vuon', 'name': 'ten_vuon',
+  'khu_vuc': 'khu_vuc', 'tổ dân phố / khu vực': 'khu_vuc', 'tổ dân phố': 'khu_vuc', 'khu vực': 'khu_vuc',
+  'giong_tao': 'giong_tao', 'giống táo': 'giong_tao',
+  'trang_thai': 'trang_thai', 'trạng thái mùa vụ': 'trang_thai', 'trạng thái': 'trang_thai',
+  'gio_mo_cua': 'gio_mo_cua', 'khung giờ mở cửa': 'gio_mo_cua', 'giờ mở cửa': 'gio_mo_cua',
+  'gia_tham_khao': 'gia_tham_khao', 'khoảng giá tham khảo': 'gia_tham_khao', 'giá': 'gia_tham_khao',
+  'sdt': 'sdt', 'số điện thoại': 'sdt', 'điện thoại': 'sdt',
+  'zalo': 'zalo', 'số zalo': 'zalo',
+  'xe_vao': 'xe_vao', 'loại xe vào được': 'xe_vao', 'xe vào': 'xe_vao',
+  'ma_bai_xe': 'ma_bai_xe', 'mã bãi đỗ gần nhất': 'ma_bai_xe', 'bãi xe': 'ma_bai_xe',
+  'hai_tai_vuon': 'hai_tai_vuon', 'hái tại vườn?': 'hai_tai_vuon', 'hái tại vườn': 'hai_tai_vuon',
+  'chung_nhan': 'chung_nhan', 'chứng nhận': 'chung_nhan',
+  'tien_ich': 'tien_ich', 'tiện ích': 'tien_ich',
+  'lat': 'lat', 'vĩ độ': 'lat', 'vĩ độ (gps cổng vườn)': 'lat', 'latitude': 'lat',
+  'lng': 'lng', 'kinh độ': 'lng', 'kinh độ (gps cổng vườn)': 'lng', 'longitude': 'lng',
+  'ghi_chu_duong': 'ghi_chu_duong', 'ghi chú đường đi': 'ghi_chu_duong',
+  'gioi_thieu': 'gioi_thieu', 'giới thiệu ngắn': 'gioi_thieu', 'giới thiệu': 'gioi_thieu',
+  'anh_url': 'anh_url', 'url ảnh': 'anh_url',
+  'ngay_cap_nhat': 'ngay_cap_nhat', 'ngày cập nhật': 'ngay_cap_nhat',
+  'dong_thuan_cong_khai': 'dong_thuan_cong_khai', 'đã đồng thuận công khai?': 'dong_thuan_cong_khai'
+};
+
+function rowsToOrchards(csvText) {
+  const rows = parseCSV(csvText);
+  if (rows.length < 2) throw new Error('Tệp CSV cần ít nhất 1 dòng tiêu đề và 1 dòng dữ liệu.');
+  // Find header row matching ma_vuon or ten_vuon
+  let hIdx = 0;
+  for (let i = 0; i < Math.min(rows.length, 6); i++) {
+    const joined = rows[i].map(c => c.toLowerCase()).join('|');
+    if (joined.includes('ma_vuon') || joined.includes('mã vườn') || joined.includes('ten_vuon') || joined.includes('tên nhà vườn')) {
+      hIdx = i;
+      break;
+    }
+  }
+  const headers = rows[hIdx].map(h => {
+    const clean = String(h).replace(/\*/g, '').replace(/\(ngăn dấu ;\)/gi, '').trim().toLowerCase();
+    return COL_MAP[clean] || clean;
+  });
+
+  const out = [];
+  for (let r = hIdx + 1; r < rows.length; r++) {
+    const cells = rows[r];
+    const obj = {};
+    headers.forEach((k, idx) => { obj[k] = (cells[idx] ?? '').trim(); });
+    if (!obj.ma_vuon && !obj.ten_vuon) continue;
+    // Respect privacy consent flag if explicitly "Không"
+    if (obj.dong_thuan_cong_khai && /^(không|khong|no|false|0)$/i.test(obj.dong_thuan_cong_khai)) continue;
+    const lat = parseFloat(String(obj.lat || '').replace(',', '.'));
+    const lng = parseFloat(String(obj.lng || '').replace(',', '.'));
+    if (isNaN(lat) || isNaN(lng)) continue;
+    out.push({
+      ma_vuon: obj.ma_vuon || `VT-${String(out.length + 1).padStart(2, '0')}`,
+      ten_vuon: obj.ten_vuon || 'Điểm vườn chưa đặt tên',
+      khu_vuc: obj.khu_vuc || 'Phường Nam Đồ Sơn',
+      giong_tao: obj.giong_tao || 'Táo Bàng La',
+      trang_thai: STATUS_META[obj.trang_thai] ? obj.trang_thai : 'Đang rộ',
+      gio_mo_cua: obj.gio_mo_cua || 'Liên hệ trước',
+      gia_tham_khao: obj.gia_tham_khao || 'Liên hệ trực tiếp',
+      sdt: obj.sdt || '',
+      zalo: obj.zalo || obj.sdt || '',
+      xe_vao: obj.xe_vao || 'Xe máy',
+      ma_bai_xe: obj.ma_bai_xe || '',
+      hai_tai_vuon: /^(có|co|yes|true|1)$/i.test(obj.hai_tai_vuon) ? 'Có' : 'Không',
+      chung_nhan: obj.chung_nhan || 'Không',
+      tien_ich: obj.tien_ich || '',
+      lat, lng,
+      ghi_chu_duong: obj.ghi_chu_duong || '',
+      gioi_thieu: obj.gioi_thieu || '',
+      anh_url: obj.anh_url || '',
+      ngay_cap_nhat: obj.ngay_cap_nhat || todayISO(),
+      dong_thuan_cong_khai: obj.dong_thuan_cong_khai || 'Có'
+    });
+  }
+  if (!out.length) throw new Error('Không tìm thấy dòng hợp lệ (cần có tên vườn, tọa độ lat/lng hợp lệ và đồng thuận công khai).');
+  return out;
+}
+
+function saveLocalData() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data)); } catch (e) {}
+}
+
+async function initData() {
+  const embedded = JSON.parse($('embeddedData').textContent);
+  state.data = embedded;
+  state.sourceLabel = 'Dữ liệu nhúng';
+
+  // 1. Check localStorage override
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && Array.isArray(parsed.orchards) && parsed.orchards.length) {
+        state.data = parsed;
+        state.sourceLabel = 'Bản lưu trình duyệt';
+      }
+    }
+  } catch (e) {}
+
+  // 2. If hosted via HTTP and no localStorage override, try ./vuon_tao.json
+  if (location.protocol.startsWith('http') && !localStorage.getItem(STORAGE_KEY)) {
+    try {
+      const res = await fetch('./vuon_tao.json', { cache: 'no-store' });
+      if (res.ok) {
+        const j = await res.json();
+        if (j && Array.isArray(j.orchards)) {
+          state.data = j;
+          state.sourceLabel = 'vuon_tao.json';
+        }
+      }
+    } catch (e) {}
+  }
+
+  // 3. Live Google Sheets CSV sync if configured
+  const csvUrl = (state.data?.meta?.googleSheetCsvUrl || '').trim();
+  if (csvUrl && location.protocol.startsWith('http')) {
+    try {
+      const res = await fetch(csvUrl, { cache: 'no-store' });
+      if (res.ok) {
+        const txt = await res.text();
+        const rows = rowsToOrchards(txt);
+        state.data.orchards = rows;
+        state.data.meta.isDemoData = false;
+        state.sourceLabel = 'Google Sheets trực tiếp';
+      }
+    } catch (e) {
+      console.warn('Không tải được Google Sheets CSV:', e);
+    }
+  }
+}
+
+/* =====================================================================
+   4. RENDERING: HEADER, KPIs, LIST, DETAIL
+   ===================================================================== */
+function getFilteredOrchards() {
+  const { q, status, car, pick, cert, sortNearest } = state.filters;
+  const kw = q.trim().toLowerCase();
+  let arr = (state.data.orchards || []).filter((o) => {
+    if (status !== 'ALL' && o.trang_thai !== status) return false;
+    if (car && !/ô tô|o to/i.test(o.xe_vao)) return false;
+    if (pick && o.hai_tai_vuon !== 'Có') return false;
+    if (cert && (!o.chung_nhan || o.chung_nhan === 'Không')) return false;
+    if (kw) {
+      const hay = `${o.ma_vuon} ${o.ten_vuon} ${o.khu_vuc} ${o.giong_tao} ${o.sdt} ${o.ghi_chu_duong}`.toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+
+  arr = arr.map(o => ({
+    ...o,
+    _dist: state.userLoc ? haversineKm(state.userLoc.lat, state.userLoc.lng, o.lat, o.lng) : null
+  }));
+
+  if (sortNearest && state.userLoc) {
+    arr.sort((a, b) => a._dist - b._dist);
+  } else {
+    arr.sort((a, b) => (STATUS_META[a.trang_thai]?.rank || 9) - (STATUS_META[b.trang_thai]?.rank || 9) || a.ma_vuon.localeCompare(b.ma_vuon));
+  }
+  return arr;
+}
+
+function renderHeaderAndKPIs() {
+  const meta = state.data.meta || {};
+  $('hdrTitle').textContent = meta.title || 'Bản đồ số Điểm vườn táo';
+  $('hdrSub').textContent = meta.subtitle || 'Phường Nam Đồ Sơn, TP. Hải Phòng';
+  document.title = `${meta.title || 'Bản đồ số Điểm vườn táo'} - ${meta.subtitle || 'Nam Đồ Sơn'}`;
+  $('demoBanner').style.display = meta.isDemoData ? 'flex' : 'none';
+  if (meta.demoNotice) {
+    $('demoBannerText').innerHTML = `<strong>Dữ liệu mẫu minh họa:</strong> ${escapeHtml(meta.demoNotice.replace(/^Đang hiển thị dữ liệu mẫu minh họa[^.]*\.\s*/i, ''))}`;
+  }
+
+  const all = state.data.orchards || [];
+  $('kpiTotal').textContent = all.length;
+  $('kpiRipe').textContent = all.filter(o => o.trang_thai === 'Đang rộ').length;
+  $('kpiCar').textContent = all.filter(o => /ô tô|o to/i.test(o.xe_vao)).length;
+  $('kpiPick').textContent = all.filter(o => o.hai_tai_vuon === 'Có').length;
+  $('dataSourceTag').textContent = `Nguồn: ${state.sourceLabel}`;
+}
+
+function renderList(filtered) {
+  const hasFilter = state.filters.q || state.filters.status !== 'ALL' || state.filters.car || state.filters.pick || state.filters.cert;
+  $('chipReset').style.display = hasFilter ? 'inline-flex' : 'none';
+  $('resultCount').textContent = `Hiển thị ${filtered.length} / ${state.data.orchards.length} điểm vườn`;
+
+  const wrap = $('orchardList');
+  if (!filtered.length) {
+    wrap.innerHTML = `<div style="text-align:center;padding:30px 14px;color:var(--ink-subtle);">Không tìm thấy điểm vườn phù hợp với bộ lọc hiện tại.<br/><button class="btn-std sm" style="margin-top:10px;" onclick="resetFilters()">Hiển thị tất cả</button></div>`;
+    return;
+  }
+
+  wrap.innerHTML = filtered.map(o => {
+    const sm = STATUS_META[o.trang_thai] || STATUS_META['Đang rộ'];
+    const stale = isStale(o);
+    const sel = state.selectedCode === o.ma_vuon ? 'selected' : '';
+    const distTag = o._dist != null ? `<span class="badge info">${o._dist.toFixed(1)} km</span>` : '';
+    const carTag = /ô tô/i.test(o.xe_vao) ? `<span class="badge info">Ô tô 4-7 chỗ</span>` : '';
+    const certTag = (o.chung_nhan && o.chung_nhan !== 'Không') ? `<span class="badge cert">${escapeHtml(o.chung_nhan)}</span>` : '';
+    const staleTag = stale ? `<span class="badge stale">Liên hệ trước khi đến</span>` : '';
+    return `
+      <div class="orchard-card ${sel}" data-code="${escapeHtml(o.ma_vuon)}">
+        <div class="card-top">
+          <div style="min-width:0;">
+            <span class="card-code">${escapeHtml(o.ma_vuon)}</span>
+            <div class="card-title">${escapeHtml(o.ten_vuon)}</div>
+            <div class="card-sub">${escapeHtml(o.khu_vuc)} | ${escapeHtml(o.gia_tham_khao)}</div>
+          </div>
+          <span class="badge ${sm.cls}">${escapeHtml(o.trang_thai)}</span>
+        </div>
+        <div class="card-tags">${distTag}${carTag}${certTag}${staleTag}</div>
+        <div class="card-foot">
+          <span>Giờ mở: ${escapeHtml(o.gio_mo_cua)}</span>
+          <span>Cập nhật: ${formatDateVN(o.ngay_cap_nhat)}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  wrap.querySelectorAll('.orchard-card').forEach(card => {
+    card.addEventListener('click', () => selectOrchard(card.dataset.code, true));
+  });
+}
+
+function makeIllustrationSVG(o, slideIdx) {
+  const palettes = [
+    ['#dcfce7', '#16a34a', '#14532d', 'Minh họa cổng vườn &amp; lối vào'],
+    ['#fef9c3', '#ca8a04', '#166534', 'Minh họa cây táo vào mùa'],
+    ['#dbeafe', '#2563eb', '#15803d', 'Minh họa điểm thu hoạch &amp; đón khách']
+  ];
+  const [bg, accent, dark, cap] = palettes[slideIdx % 3];
+  return `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice">
+      <rect width="600" height="260" fill="${bg}"/>
+      <circle cx="510" cy="58" r="34" fill="#fde047" opacity="0.85"/>
+      <path d="M0 190 Q150 155 300 185 T600 175 L600 260 L0 260 Z" fill="${accent}" opacity="0.22"/>
+      <path d="M0 212 Q180 182 360 210 T600 200 L600 260 L0 260 Z" fill="${dark}" opacity="0.2"/>
+      <g transform="translate(${130 + slideIdx * 40}, 70)">
+        <rect x="44" y="88" width="16" height="58" rx="4" fill="#78350f"/>
+        <circle cx="52" cy="64" r="52" fill="${dark}" opacity="0.88"/>
+        <circle cx="24" cy="72" r="34" fill="${accent}" opacity="0.9"/>
+        <circle cx="80" cy="70" r="34" fill="${accent}" opacity="0.85"/>
+        <circle cx="38" cy="48" r="9" fill="#fde047"/>
+        <circle cx="66" cy="66" r="8" fill="#fef08a"/>
+        <circle cx="22" cy="78" r="7" fill="#facc15"/>
+        <circle cx="76" cy="52" r="7" fill="#facc15"/>
+      </g>
+      <g transform="translate(${360 - slideIdx * 20}, 95)">
+        <rect x="28" y="64" width="12" height="50" rx="3" fill="#78350f"/>
+        <circle cx="34" cy="46" r="38" fill="${dark}" opacity="0.8"/>
+        <circle cx="18" cy="40" r="6" fill="#fde047"/>
+        <circle cx="46" cy="54" r="6" fill="#facc15"/>
+      </g>
+      <text x="20" y="34" font-family="sans-serif" font-size="14" font-weight="700" fill="${dark}">${escapeHtml(o.ma_vuon)} | ${cap}</text>
+      <text x="20" y="54" font-family="sans-serif" font-size="12" fill="#334155">Chưa có ảnh thực tế - thêm URL ảnh trong mục Quản trị</text>
+    </svg>
+  `;
+}
+
+function renderGallery(o) {
+  const wrap = $('detGallery');
+  const urls = String(o.anh_url || '').split(';').map(s => s.trim()).filter(Boolean);
+  const total = urls.length ? urls.length : 3;
+  const idx = state.galleryIdx % total;
+  let media = '';
+  let capText = '';
+  if (urls.length) {
+    media = `<img src="${escapeHtml(urls[idx])}" alt="${escapeHtml(o.ten_vuon)}" onerror="this.style.display='none'" />`;
+    capText = `Ảnh thực tế ${idx + 1}/${urls.length}`;
+  } else {
+    media = makeIllustrationSVG(o, idx);
+    capText = `Ảnh minh họa ${idx + 1}/3`;
+  }
+  wrap.innerHTML = `
+    ${media}
+    <span class="gallery-cap">${capText}</span>
+    <div class="gallery-nav">
+      <button id="gPrev" aria-label="Ảnh trước">‹</button>
+      <button id="gNext" aria-label="Ảnh sau">›</button>
+    </div>
+  `;
+  $('gPrev').onclick = () => { state.galleryIdx = (state.galleryIdx + total - 1) % total; renderGallery(o); };
+  $('gNext').onclick = () => { state.galleryIdx = (state.galleryIdx + 1) % total; renderGallery(o); };
+}
+
+function selectOrchard(code, panTo = false) {
+  stopSpeech();
+  const o = (state.data.orchards || []).find(x => x.ma_vuon === code);
+  if (!o) return;
+  state.selectedCode = o.ma_vuon;
+  state.galleryIdx = 0;
+
+  // On mobile, switch to map view to see drawer + pin
+  if (window.innerWidth <= 900) {
+    $('appShell').dataset.mobileView = 'map';
+    $('mTabMap').classList.add('active');
+    $('mTabList').classList.remove('active');
+  }
+
+  const sm = STATUS_META[o.trang_thai] || STATUS_META['Đang rộ'];
+  $('detCode').textContent = o.ma_vuon;
+  $('detStatus').textContent = o.trang_thai;
+  $('detStatus').className = `badge ${sm.cls}`;
+  $('detTitle').textContent = o.ten_vuon;
+  $('detSub').textContent = `${o.khu_vuc} | Giống: ${o.giong_tao || 'Táo Bàng La'}`;
+
+  if (isStale(o)) {
+    const d = daysSince(o.ngay_cap_nhat);
+    $('detStaleBox').style.display = 'block';
+    $('detStaleBox').innerHTML = `<strong>Lưu ý:</strong> Đã ${d} ngày chưa cập nhật trạng thái (từ ${formatDateVN(o.ngay_cap_nhat)}). Bạn nên gọi điện xác nhận còn táo trước khi di chuyển.`;
+  } else {
+    $('detStaleBox').style.display = 'none';
+  }
+
+  $('detHours').textContent = o.gio_mo_cua || 'Liên hệ trước';
+  $('detPrice').textContent = o.gia_tham_khao || 'Liên hệ';
+  $('detCar').textContent = o.xe_vao || 'Xe máy';
+  $('detUpdated').textContent = formatDateVN(o.ngay_cap_nhat);
+
+  $('btnDirections').href = `https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}`;
+  const cleanPhone = normalizePhone(o.sdt);
+  const cleanZalo = normalizePhone(o.zalo || o.sdt);
+  if (cleanPhone) {
+    $('btnCall').href = `tel:${cleanPhone}`;
+    $('btnCall').textContent = `Gọi ${o.sdt}`;
+    $('btnCall').style.opacity = '1';
+  } else {
+    $('btnCall').removeAttribute('href');
+    $('btnCall').textContent = 'Chưa có SĐT';
+    $('btnCall').style.opacity = '0.5';
+  }
+  if (cleanZalo) {
+    $('btnZalo').href = `https://zalo.me/${cleanZalo}`;
+    $('btnZalo').style.opacity = '1';
+  } else {
+    $('btnZalo').removeAttribute('href');
+    $('btnZalo').style.opacity = '0.5';
+  }
+
+  $('detRoad').textContent = o.ghi_chu_duong || 'Liên hệ chủ vườn để được hướng dẫn lối vào thuận tiện nhất.';
+  const park = (state.data.parkings || []).find(p => p.ma_bai_xe === o.ma_bai_xe);
+  if (park) {
+    const distM = Math.round(haversineKm(o.lat, o.lng, park.lat, park.lng) * 1000);
+    $('detParkWrap').innerHTML = `<button class="park-link-btn" id="btnFocusPark">P Gửi xe gần nhất: ${escapeHtml(park.ten_bai_xe)} (~${distM}m)</button>`;
+    $('btnFocusPark').onclick = () => focusParking(park, o);
+  } else {
+    $('detParkWrap').innerHTML = '';
+  }
+
+  $('detIntro').textContent = o.gioi_thieu || 'Điểm vườn táo tại phường Nam Đồ Sơn.';
+  const tags = [];
+  if (o.hai_tai_vuon === 'Có') tags.push(`<span class="badge cert">Hái trải nghiệm tại vườn</span>`);
+  if (o.chung_nhan && o.chung_nhan !== 'Không') tags.push(`<span class="badge cert">${escapeHtml(o.chung_nhan)}</span>`);
+  String(o.tien_ich || '').split(';').map(s => s.trim()).filter(Boolean).forEach(t => {
+    tags.push(`<span class="badge info">${escapeHtml(t)}</span>`);
+  });
+  $('detTags').innerHTML = tags.join('');
+  $('detCoords').textContent = `GPS: ${Number(o.lat).toFixed(6)}, ${Number(o.lng).toFixed(6)}`;
+
+  renderGallery(o);
+  $('detailDrawer').classList.add('open');
+
+  // Re-render list highlight & route line
+  renderList(getFilteredOrchards());
+  if (panTo) panToPoint(o.lat, o.lng, 16);
+  drawRouteFromParking(park, o);
+
+  // Update URL hash gently for easy sharing
+  if (history.replaceState) {
+    history.replaceState(null, '', `#vuon=${encodeURIComponent(o.ma_vuon)}`);
+  }
+}
+
+/* =====================================================================
+   5. DUAL MAP ENGINE (LEAFLET REAL MAP + OFFLINE VECTOR SVG FALLBACK)
+   ===================================================================== */
+function initMap() {
+  if (typeof L !== 'undefined') {
+    try {
+      const c = state.data.meta.center || { lat: 20.7275, lng: 106.7635, zoom: 15 };
+      const map = L.map('leafletMap', { zoomControl: false, attributionControl: true }).setView([c.lat, c.lng], c.zoom || 15);
+      state.tileLayers.osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19, attribution: '&copy; OpenStreetMap'
+      });
+      state.tileLayers.sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19, attribution: 'Tiles &copy; Esri'
+      });
+      state.tileLayers.osm.addTo(map);
+      // Detect tile errors gently (do not nag, only fallback if completely offline)
+      let tileErrs = 0;
+      state.tileLayers.osm.on('tileerror', () => {
+        tileErrs++;
+        if (tileErrs === 4 && state.mapMode === 'osm') {
+          setMapLayer('svg');
+          showToast('Mạng chậm hoặc ngoại tuyến, đã chuyển sang chế độ Sơ đồ.');
+        }
+      });
+
+      state.markerLayer = L.layerGroup().addTo(map);
+      state.parkLayer = L.layerGroup().addTo(map);
+      state.routeLayer = L.layerGroup().addTo(map);
+      state.leaflet = map;
+
+      map.on('click', (e) => {
+        if (!state.pickCoordMode) return;
+        finishPickCoord(e.latlng.lat, e.latlng.lng);
+      });
+      return;
+    } catch (e) {
+      console.warn('Leaflet init failed, switching to SVG fallback', e);
+    }
+  }
+  // Fallback if Leaflet CDN blocked
+  setMapLayer('svg');
+}
+
+function setMapLayer(mode) {
+  state.mapMode = mode;
+  document.querySelectorAll('[data-layer]').forEach(b => b.classList.toggle('active', b.dataset.layer === mode));
+  if (mode === 'svg' || !state.leaflet) {
+    $('leafletMap').style.display = 'none';
+    $('offlineSvgMap').style.display = 'block';
+    renderSvgMap(getFilteredOrchards());
+  } else {
+    $('offlineSvgMap').style.display = 'none';
+    $('leafletMap').style.display = 'block';
+    if (state.leaflet.hasLayer(state.tileLayers.osm)) state.leaflet.removeLayer(state.tileLayers.osm);
+    if (state.leaflet.hasLayer(state.tileLayers.sat)) state.leaflet.removeLayer(state.tileLayers.sat);
+    (mode === 'sat' ? state.tileLayers.sat : state.tileLayers.osm).addTo(state.leaflet);
+    setTimeout(() => state.leaflet.invalidateSize(), 60);
+    renderLeafletMarkers(getFilteredOrchards());
+  }
+}
+
+function renderLeafletMarkers(filtered) {
+  if (!state.leaflet) return;
+  state.markerLayer.clearLayers();
+  state.parkLayer.clearLayers();
+
+  if (state.showParking) {
+    (state.data.parkings || []).forEach(p => {
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="l-marker-pin"><div class="pin-park">P</div><span class="pin-label">${escapeHtml(p.ma_bai_xe)}</span></div>`,
+        iconSize: [34, 44], iconAnchor: [17, 20]
+      });
+      const m = L.marker([p.lat, p.lng], { icon }).bindPopup(`<b>${escapeHtml(p.ten_bai_xe)}</b><br/>${escapeHtml(p.loai_xe)} (${p.suc_chua} xe)<br/>${escapeHtml(p.ghi_chu)}`);
+      m.addTo(state.parkLayer);
+    });
+  }
+
+  filtered.forEach(o => {
+    const sm = STATUS_META[o.trang_thai] || STATUS_META['Đang rộ'];
+    const isSel = o.ma_vuon === state.selectedCode;
+    const pulse = o.trang_thai === 'Đang rộ' ? 'pin-pulse' : '';
+    const icon = L.divIcon({
+      className: '',
+      html: `<div class="l-marker-pin" style="transform:scale(${isSel ? 1.18 : 1});z-index:${isSel ? 999 : 1}">
+        <div class="pin-bubble ${pulse}" style="background:${sm.color}"><span>${sm.short}</span></div>
+        <span class="pin-label">${escapeHtml(o.ma_vuon)}</span>
+      </div>`,
+      iconSize: [44, 52], iconAnchor: [22, 34]
+    });
+    const m = L.marker([o.lat, o.lng], { icon });
+    m.on('click', () => {
+      if (state.pickCoordMode) { finishPickCoord(o.lat, o.lng); return; }
+      selectOrchard(o.ma_vuon, false);
+    });
+    m.addTo(state.markerLayer);
+  });
+
+  if (state.userLoc) {
+    if (state.userMarker) state.leaflet.removeLayer(state.userMarker);
+    state.userMarker = L.circleMarker([state.userLoc.lat, state.userLoc.lng], {
+      radius: 8, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1
+    }).addTo(state.leaflet).bindTooltip('Vị trí của bạn');
+  }
+}
+
+function drawRouteFromParking(park, orchard) {
+  if (state.leaflet && state.routeLayer) {
+    state.routeLayer.clearLayers();
+    if (park && orchard) {
+      L.polyline([[park.lat, park.lng], [orchard.lat, orchard.lng]], {
+        color: '#1d4ed8', weight: 3.5, dashArray: '7, 7', opacity: 0.85
+      }).addTo(state.routeLayer);
+    }
+  }
+  if (state.mapMode === 'svg') renderSvgMap(getFilteredOrchards());
+}
+
+function focusParking(park, orchard) {
+  if (state.leaflet && state.mapMode !== 'svg') {
+    const b = L.latLngBounds([[park.lat, park.lng], [orchard.lat, orchard.lng]]);
+    state.leaflet.fitBounds(b.pad(0.45));
+  } else {
+    showToast(`${park.ten_bai_xe}: ${park.ghi_chu}`);
+  }
+  drawRouteFromParking(park, orchard);
+}
+
+function panToPoint(lat, lng, zoom = 16) {
+  if (state.leaflet && state.mapMode !== 'svg') {
+    state.leaflet.setView([lat, lng], Math.max(state.leaflet.getZoom(), zoom), { animate: true });
+  }
+}
+
+function fitAllMarkers() {
+  const pts = [];
+  (state.data.orchards || []).forEach(o => pts.push([o.lat, o.lng]));
+  (state.data.parkings || []).forEach(p => pts.push([p.lat, p.lng]));
+  if (state.leaflet && state.mapMode !== 'svg' && pts.length) {
+    state.leaflet.fitBounds(L.latLngBounds(pts).pad(0.18));
+  }
+  state.svgPan = { x: 0, y: 0, scale: 1 };
+  if (state.mapMode === 'svg') renderSvgMap(getFilteredOrchards());
+}
+
+/* Offline SVG Vector Map Projection */
+function getSvgBounds() {
+  const all = [...(state.data.orchards || []), ...(state.data.parkings || [])];
+  if (!all.length) return { minLat: 20.72, maxLat: 20.735, minLng: 106.755, maxLng: 106.772 };
+  let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
+  all.forEach(x => {
+    if (x.lat < minLat) minLat = x.lat;
+    if (x.lat > maxLat) maxLat = x.lat;
+    if (x.lng < minLng) minLng = x.lng;
+    if (x.lng > maxLng) maxLng = x.lng;
+  });
+  const padLat = Math.max((maxLat - minLat) * 0.22, 0.002);
+  const padLng = Math.max((maxLng - minLng) * 0.22, 0.002);
+  return { minLat: minLat - padLat, maxLat: maxLat + padLat, minLng: minLng - padLng, maxLng: maxLng + padLng };
+}
+
+function renderSvgMap(filtered) {
+  const svg = $('offlineSvgMap');
+  const b = getSvgBounds();
+  const proj = (lat, lng) => ({
+    x: 70 + ((lng - b.minLng) / (b.maxLng - b.minLng)) * 860,
+    y: 630 - ((lat - b.minLat) / (b.maxLat - b.minLat)) * 560
+  });
+
+  const { x: tx, y: ty, scale: sc } = state.svgPan;
+  let routeSvg = '';
+  const selO = (state.data.orchards || []).find(o => o.ma_vuon === state.selectedCode);
+  if (selO) {
+    const pk = (state.data.parkings || []).find(p => p.ma_bai_xe === selO.ma_bai_xe);
+    if (pk) {
+      const a = proj(pk.lat, pk.lng), c = proj(selO.lat, selO.lng);
+      routeSvg = `<line x1="${a.x}" y1="${a.y}" x2="${c.x}" y2="${c.y}" stroke="#1d4ed8" stroke-width="4" stroke-dasharray="10,7"/>`;
+    }
+  }
+
+  let parksSvg = '';
+  if (state.showParking) {
+    parksSvg = (state.data.parkings || []).map(p => {
+      const pt = proj(p.lat, p.lng);
+      return `<g transform="translate(${pt.x},${pt.y})" style="cursor:pointer" data-park="${escapeHtml(p.ma_bai_xe)}">
+        <rect x="-14" y="-14" width="28" height="28" rx="7" fill="#1d4ed8" stroke="#fff" stroke-width="2.5"/>
+        <text y="5" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">P</text>
+        <text y="28" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="700">${escapeHtml(p.ma_bai_xe)}</text>
+      </g>`;
+    }).join('');
+  }
+
+  const pinsSvg = filtered.map(o => {
+    const pt = proj(o.lat, o.lng);
+    const sm = STATUS_META[o.trang_thai] || STATUS_META['Đang rộ'];
+    const isSel = o.ma_vuon === state.selectedCode;
+    return `<g transform="translate(${pt.x},${pt.y})" style="cursor:pointer" data-ocode="${escapeHtml(o.ma_vuon)}">
+      ${isSel ? `<circle r="24" fill="${sm.color}" opacity="0.22"/>` : ''}
+      <circle r="${isSel ? 17 : 14}" fill="${sm.color}" stroke="#fff" stroke-width="2.8"/>
+      <text y="5" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">${sm.short}</text>
+      <rect x="-26" y="18" width="52" height="17" rx="5" fill="#0f172a" opacity="0.82"/>
+      <text y="30" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">${escapeHtml(o.ma_vuon)}</text>
+    </g>`;
+  }).join('');
+
+  svg.innerHTML = `
+    <defs>
+      <pattern id="gridPat" width="60" height="60" patternUnits="userSpaceOnUse">
+        <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#c8d8c8" stroke-width="1"/>
+      </pattern>
+    </defs>
+    <g transform="translate(${tx},${ty}) scale(${sc})">
+      <rect x="-400" y="-400" width="1800" height="1500" fill="url(#gridPat)"/>
+      <path d="M 100 320 Q 480 280 920 350" stroke="#ffffff" stroke-width="18" fill="none" stroke-linecap="round"/>
+      <path d="M 100 320 Q 480 280 920 350" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="12,10" fill="none"/>
+      <path d="M 520 50 Q 500 360 560 660" stroke="#ffffff" stroke-width="13" fill="none"/>
+      <path d="M 240 60 Q 320 380 200 650" stroke="#93c5fd" stroke-width="12" opacity="0.5" fill="none"/>
+      <text x="120" y="650" fill="#475569" font-size="13" font-weight="700">Chế độ sơ đồ ngoại tuyến (tỉ lệ tương đối theo GPS)</text>
+      ${routeSvg}
+      ${parksSvg}
+      ${pinsSvg}
+    </g>
+  `;
+
+  svg.querySelectorAll('[data-ocode]').forEach(g => {
+    g.addEventListener('click', (e) => { e.stopPropagation(); selectOrchard(g.dataset.ocode, false); });
+  });
+  svg.querySelectorAll('[data-park]').forEach(g => {
+    g.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const p = (state.data.parkings || []).find(x => x.ma_bai_xe === g.dataset.park);
+      if (p) showToast(`${p.ten_bai_xe} (${p.loai_xe})`);
+    });
+  });
+}
+
+function refreshAll() {
+  renderHeaderAndKPIs();
+  const filtered = getFilteredOrchards();
+  renderList(filtered);
+  if (state.mapMode === 'svg' || !state.leaflet) renderSvgMap(filtered);
+  else renderLeafletMarkers(filtered);
+}
+
+function resetFilters() {
+  state.filters = { q: '', status: 'ALL', car: false, pick: false, cert: false, sortNearest: state.filters.sortNearest };
+  $('searchInput').value = '';
+  document.querySelectorAll('#statusChips .chip').forEach(c => c.classList.toggle('active', c.dataset.status === 'ALL'));
+  $('chipCar').classList.remove('active');
+  $('chipPick').classList.remove('active');
+  $('chipCert').classList.remove('active');
+  refreshAll();
+}
+
+/* =====================================================================
+   6. VIETNAMESE SPEECH SYNTHESIS (Accessibility)
+   ===================================================================== */
+function stopSpeech() {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  state.speaking = false;
+  const b = $('btnSpeak');
+  if (b) { b.textContent = 'Nghe giới thiệu'; b.classList.remove('speaking'); }
+}
+
+function toggleSpeech() {
+  if (!('speechSynthesis' in window)) {
+    showToast('Trình duyệt này chưa hỗ trợ đọc văn bản tự động.');
+    return;
+  }
+  if (state.speaking) { stopSpeech(); return; }
+  const o = (state.data.orchards || []).find(x => x.ma_vuon === state.selectedCode);
+  if (!o) return;
+  const text = `${o.ten_vuon}, mã ${o.ma_vuon}, tại ${o.khu_vuc}. Trạng thái hiện nay: ${o.trang_thai}. Giờ mở cửa: ${o.gio_mo_cua}. Giá tham khảo: ${o.gia_tham_khao}. Phương tiện vào được: ${o.xe_vao}. Đường đi: ${o.ghi_chu_duong}. ${o.gioi_thieu}`;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'vi-VN';
+  u.rate = 0.95;
+  const viVoice = window.speechSynthesis.getVoices().find(v => /vi/i.test(v.lang));
+  if (viVoice) u.voice = viVoice;
+  u.onend = stopSpeech;
+  u.onerror = stopSpeech;
+  state.speaking = true;
+  $('btnSpeak').textContent = 'Dừng đọc';
+  $('btnSpeak').classList.add('speaking');
+  window.speechSynthesis.speak(u);
+}
+
+/* =====================================================================
+   7. QR GENERATOR MODAL (REAL SCANNABLE QR + PNG + BATCH PRINT)
+   ===================================================================== */
+function openQrModal(preselectCode = '') {
+  $('qrBaseUrl').value = getEffectiveBaseUrl();
+  const sel = $('qrTargetSelect');
+  sel.innerHTML = `<option value="">Bản đồ tổng toàn phường (${state.data.orchards.length} điểm vườn)</option>` +
+    (state.data.orchards || []).map(o => `<option value="${escapeHtml(o.ma_vuon)}">${escapeHtml(o.ma_vuon)} - ${escapeHtml(o.ten_vuon)}</option>`).join('');
+  sel.value = preselectCode;
+  renderQrPreview();
+  $('qrModal').classList.add('open');
+}
+
+function getQrMeta(code) {
+  const base = ($('qrBaseUrl').value || getEffectiveBaseUrl()).trim();
+  const cleanBase = base.split('#')[0];
+  const o = code ? (state.data.orchards || []).find(x => x.ma_vuon === code) : null;
+  const url = o ? `${cleanBase}#vuon=${encodeURIComponent(o.ma_vuon)}` : cleanBase;
+  return {
+    url,
+    unit: (state.data.meta.unitName || 'UBND PHƯỜNG NAM ĐỒ SƠN').toUpperCase(),
+    title: o ? o.ten_vuon : (state.data.meta.title || 'Bản đồ số Điểm vườn táo'),
+    sub: o ? `Mã ${o.ma_vuon} | ${o.khu_vuc}` : (state.data.meta.subtitle || 'TP. Hải Phòng'),
+    code: o ? o.ma_vuon : 'TONG'
+  };
+}
+
+function renderQrPreview() {
+  const meta = getQrMeta($('qrTargetSelect').value);
+  $('qrPosterUnit').textContent = meta.unit;
+  $('qrPosterTitle').textContent = meta.title;
+  $('qrPosterSub').textContent = meta.sub;
+  $('qrUrlText').textContent = meta.url;
+  try {
+    $('qrSvgWrap').innerHTML = QREncoder.toSVG(meta.url, 3, '#0f172a');
+  } catch (e) {
+    $('qrSvgWrap').innerHTML = `<div style="color:#991b1b;font-size:12px;padding:12px;">${escapeHtml(e.message)}</div>`;
+  }
+}
+
+function downloadQrPng() {
+  const meta = getQrMeta($('qrTargetSelect').value);
+  const canvas = document.createElement('canvas');
+  canvas.width = 1200;
+  canvas.height = 1520;
+  const ctx = canvas.getContext('2d');
+
+  // Background + frame
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, 1200, 1520);
+  ctx.strokeStyle = '#14532d';
+  ctx.lineWidth = 18;
+  ctx.strokeRect(36, 36, 1128, 1448);
+
+  // Header strip
+  ctx.fillStyle = '#14532d';
+  ctx.fillRect(36, 36, 1128, 250);
+  ctx.fillStyle = '#bbf7d0';
+  ctx.font = 'bold 34px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(meta.unit, 600, 112);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 54px Arial, sans-serif';
+  ctx.fillText(meta.title.slice(0, 32), 600, 186);
+
+  ctx.fillStyle = '#fef3c7';
+  ctx.font = '34px Arial, sans-serif';
+  ctx.fillText(meta.sub.slice(0, 48), 600, 244);
+
+  // QR matrix
+  try {
+    QREncoder.drawToCanvas(ctx, meta.url, 180, 340, 840, 4, '#0f172a');
+  } catch (e) {
+    showToast(e.message);
+    return;
+  }
+
+  // CTA Box
+  ctx.fillStyle = '#dcfce7';
+  ctx.fillRect(100, 1220, 1000, 130);
+  ctx.fillStyle = '#14532d';
+  ctx.font = 'bold 32px Arial, sans-serif';
+  ctx.fillText('Quét mã bằng Camera điện thoại hoặc Zalo', 600, 1278);
+  ctx.font = '28px Arial, sans-serif';
+  ctx.fillText('Xem tình trạng táo, bãi đỗ ô tô và chỉ đường đến cổng vườn', 600, 1322);
+
+  ctx.fillStyle = '#64748b';
+  ctx.font = '24px Arial, sans-serif';
+  ctx.fillText(meta.url.slice(0, 68), 600, 1418);
+
+  const a = document.createElement('a');
+  a.download = `QR_vuon_tao_${meta.code}.png`;
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+  showToast(`Đã tải ảnh QR_vuon_tao_${meta.code}.png`);
+}
+
+function buildPosterHTML(meta) {
+  let svg = '';
+  try { svg = QREncoder.toSVG(meta.url, 3, '#0f172a'); } catch (e) { svg = 'URL quá dài'; }
+  return `<div class="qr-poster-card">
+    <div class="qr-unit">${escapeHtml(meta.unit)}</div>
+    <div class="qr-title">${escapeHtml(meta.title)}</div>
+    <div class="qr-sub">${escapeHtml(meta.sub)}</div>
+    <div class="qr-box">${svg}</div>
+    <div class="qr-cta">Quét mã xem tình trạng táo, bãi đỗ ô tô và chỉ đường đến cổng vườn</div>
+    <div class="qr-url-preview">${escapeHtml(meta.url)}</div>
+  </div>`;
+}
+
+function printQrSingle() {
+  const meta = getQrMeta($('qrTargetSelect').value);
+  $('printArea').innerHTML = `<div class="print-single">${buildPosterHTML(meta)}</div>`;
+  window.print();
+}
+
+function printQrAll() {
+  const cards = [getQrMeta(''), ...(state.data.orchards || []).map(o => getQrMeta(o.ma_vuon))];
+  $('printArea').innerHTML = `<div class="print-grid">${cards.map(buildPosterHTML).join('')}</div>`;
+  window.print();
+}
+
+/* =====================================================================
+   8. QUICK UPDATE (30s)
+   ===================================================================== */
+function openQuickUpdate(preCode = '') {
+  const sel = $('quOrchard');
+  sel.innerHTML = (state.data.orchards || []).map(o => `<option value="${escapeHtml(o.ma_vuon)}">${escapeHtml(o.ma_vuon)} - ${escapeHtml(o.ten_vuon)}</option>`).join('');
+  sel.value = preCode || state.selectedCode || (state.data.orchards[0]?.ma_vuon || '');
+  syncQuFields();
+
+  const fUrl = (state.data.meta.googleFormUrl || '').trim();
+  $('externalFormWrap').style.display = fUrl ? 'block' : 'none';
+  if (fUrl) $('externalFormLink').href = fUrl;
+  $('quickUpdateModal').classList.add('open');
+}
+
+function syncQuFields() {
+  const o = (state.data.orchards || []).find(x => x.ma_vuon === $('quOrchard').value);
+  if (!o) return;
+  $('quStatus').value = o.trang_thai;
+  $('quHours').value = o.gio_mo_cua;
+  $('quPrice').value = o.gia_tham_khao;
+  $('quNote').value = '';
+}
+
+/* =====================================================================
+   9. ADMIN STUDIO & EXPORT/IMPORT
+   ===================================================================== */
+function openAdmin(tab = 'list') {
+  renderAdminTable();
+  populateParkingDropdown();
+  fillConfigForm();
+  switchAdminTab(tab);
+  $('adminModal').classList.add('open');
+}
+
+function switchAdminTab(tab) {
+  document.querySelectorAll('[data-atab]').forEach(b => b.classList.toggle('active', b.dataset.atab === tab));
+  document.querySelectorAll('.adm-tab').forEach(el => el.style.display = 'none');
+  $(`atab-${tab}`).style.display = 'block';
+}
+
+function renderAdminTable() {
+  const list = state.data.orchards || [];
+  $('admListSummary').textContent = `Tổng số: ${list.length} điểm vườn (Nguồn: ${state.sourceLabel})`;
+  $('admTableBody').innerHTML = list.map((o, i) => `
+    <tr>
+      <td><strong>${escapeHtml(o.ma_vuon)}</strong></td>
+      <td>${escapeHtml(o.ten_vuon)}<div class="form-help">${escapeHtml(o.khu_vuc)}</div></td>
+      <td><span class="badge ${(STATUS_META[o.trang_thai] || STATUS_META['Đang rộ']).cls}">${escapeHtml(o.trang_thai)}</span></td>
+      <td style="font-family:monospace;font-size:11.5px;">${Number(o.lat).toFixed(5)}, ${Number(o.lng).toFixed(5)}</td>
+      <td>${formatDateVN(o.ngay_cap_nhat)}</td>
+      <td>${o.dong_thuan_cong_khai === 'Có' ? 'Có' : 'Chưa'}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn-std sm" data-edit="${i}">Sửa</button>
+        <button class="btn-std danger sm" data-del="${i}">Xóa</button>
+      </td>
+    </tr>
+  `).join('');
+
+  $('admTableBody').querySelectorAll('[data-edit]').forEach(b => {
+    b.onclick = () => openOrchardForm(Number(b.dataset.edit));
+  });
+  $('admTableBody').querySelectorAll('[data-del]').forEach(b => {
+    b.onclick = () => {
+      const idx = Number(b.dataset.del);
+      const item = state.data.orchards[idx];
+      if (!item) return;
+      state.data.orchards.splice(idx, 1);
+      saveLocalData();
+      if (state.selectedCode === item.ma_vuon) { state.selectedCode = null; $('detailDrawer').classList.remove('open'); }
+      renderAdminTable();
+      refreshAll();
+      showToast(`Đã xóa điểm vườn ${item.ma_vuon}`);
+    };
+  });
+}
+
+function populateParkingDropdown() {
+  $('fPark').innerHTML = `<option value="">Không gắn bãi xe</option>` +
+    (state.data.parkings || []).map(p => `<option value="${escapeHtml(p.ma_bai_xe)}">${escapeHtml(p.ma_bai_xe)} - ${escapeHtml(p.ten_bai_xe)}</option>`).join('');
+}
+
+function openOrchardForm(idx = -1) {
+  populateParkingDropdown();
+  $('fEditIdx').value = idx;
+  if (idx >= 0) {
+    const o = state.data.orchards[idx];
+    $('fCode').value = o.ma_vuon;
+    $('fName').value = o.ten_vuon;
+    $('fArea').value = o.khu_vuc;
+    $('fVariety').value = o.giong_tao;
+    $('fStatus').value = o.trang_thai;
+    $('fHours').value = o.gio_mo_cua;
+    $('fPrice').value = o.gia_tham_khao;
+    $('fPhone').value = o.sdt;
+    $('fCar').value = o.xe_vao;
+    $('fPark').value = o.ma_bai_xe;
+    $('fPick').value = o.hai_tai_vuon;
+    $('fCert').value = o.chung_nhan || 'Không';
+    $('fLat').value = o.lat;
+    $('fLng').value = o.lng;
+    $('fAmen').value = o.tien_ich || '';
+    $('fRoad').value = o.ghi_chu_duong || '';
+    $('fIntro').value = o.gioi_thieu || '';
+    $('fImgs').value = o.anh_url || '';
+    $('fConsent').checked = o.dong_thuan_cong_khai === 'Có';
+  } else {
+    $('orchardForm').reset();
+    $('fEditIdx').value = -1;
+    const nextNum = state.data.orchards.length + 1;
+    $('fCode').value = `BL-${String(nextNum).padStart(2, '0')}`;
+    $('fVariety').value = 'Táo Bàng La';
+    $('fHours').value = '07:00 - 17:30';
+    $('fLat').value = state.data.meta.center.lat.toFixed(6);
+    $('fLng').value = state.data.meta.center.lng.toFixed(6);
+    $('fConsent').checked = true;
+  }
+  switchAdminTab('form');
+}
+
+function finishPickCoord(lat, lng) {
+  state.pickCoordMode = false;
+  $('pickHint').style.display = 'none';
+  $('fLat').value = lat.toFixed(6);
+  $('fLng').value = lng.toFixed(6);
+  $('adminModal').classList.add('open');
+  switchAdminTab('form');
+  showToast(`Đã lấy tọa độ: ${lat.toFixed(6)}, ${lng.toFixed(6)}`);
+}
+
+function fillConfigForm() {
+  const m = state.data.meta || {};
+  $('cfgTitle').value = m.title || '';
+  $('cfgSub').value = m.subtitle || '';
+  $('cfgUnit').value = m.unitName || '';
+  $('cfgStale').value = m.staleDays || 7;
+  $('cfgBaseUrl').value = m.baseUrl || '';
+  $('cfgSheetUrl').value = m.googleSheetCsvUrl || '';
+  $('cfgFormUrl').value = m.googleFormUrl || '';
+  $('cfgIsDemo').checked = Boolean(m.isDemoData);
+}
+
+function downloadBlob(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+function exportJson() {
+  downloadBlob(JSON.stringify(state.data, null, 2), 'vuon_tao.json', 'application/json;charset=utf-8');
+  showToast('Đã xuất vuon_tao.json');
+}
+
+function exportCsv() {
+  const cols = ['ma_vuon','ten_vuon','khu_vuc','giong_tao','trang_thai','gio_mo_cua','gia_tham_khao','sdt','zalo','xe_vao','ma_bai_xe','hai_tai_vuon','chung_nhan','tien_ich','lat','lng','ghi_chu_duong','gioi_thieu','anh_url','ngay_cap_nhat','dong_thuan_cong_khai'];
+  const esc = (v) => {
+    const s = String(v ?? '');
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const lines = [cols.join(',')];
+  (state.data.orchards || []).forEach(o => lines.push(cols.map(k => esc(o[k])).join(',')));
+  downloadBlob('\uFEFF' + lines.join('\r\n'), 'vuon_tao.csv', 'text/csv;charset=utf-8');
+  showToast('Đã xuất vuon_tao.csv (UTF-8 mở chuẩn bằng Excel)');
+}
+
+function exportBundledHtml() {
+  const jsonSafe = JSON.stringify(state.data).replace(/<\//g, '<\\/');
+  const sourceHtml = window.__CLEAN_BOOT_HTML || ('<!DOCTYPE html>\n' + document.documentElement.outerHTML);
+  const fullHtml = sourceHtml.replace(
+    /<script id="embeddedData" type="application\/json">[\s\S]*?<\/script>/,
+    () => `<script id="embeddedData" type="application/json">${jsonSafe}<\/script>`
+  );
+  downloadBlob(fullHtml, 'index.html', 'text/html;charset=utf-8');
+  showToast('Đã xuất index.html hoàn chỉnh sẵn sàng tải lên hosting!');
+}
+
+/* =====================================================================
+   10. WIRE UP EVENTS
+   ===================================================================== */
+function bindEvents() {
+  // Search & filters
+  $('searchInput').addEventListener('input', (e) => { state.filters.q = e.target.value; refreshAll(); });
+  document.querySelectorAll('#statusChips .chip').forEach(ch => {
+    ch.addEventListener('click', () => {
+      state.filters.status = ch.dataset.status;
+      document.querySelectorAll('#statusChips .chip').forEach(x => x.classList.toggle('active', x === ch));
+      refreshAll();
+    });
+  });
+  $('chipCar').onclick = () => { state.filters.car = !state.filters.car; $('chipCar').classList.toggle('active', state.filters.car); refreshAll(); };
+  $('chipPick').onclick = () => { state.filters.pick = !state.filters.pick; $('chipPick').classList.toggle('active', state.filters.pick); refreshAll(); };
+  $('chipCert').onclick = () => { state.filters.cert = !state.filters.cert; $('chipCert').classList.toggle('active', state.filters.cert); refreshAll(); };
+  $('chipReset').onclick = resetFilters;
+
+  // Locate me
+  $('btnLocateMe').onclick = () => {
+    if (!navigator.geolocation) { showToast('Trình duyệt không hỗ trợ định vị GPS.'); return; }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        state.userLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        state.filters.sortNearest = true;
+        $('btnLocateMe').classList.add('active');
+        refreshAll();
+        panToPoint(state.userLoc.lat, state.userLoc.lng, 15);
+        showToast('Đã xác định vị trí và sắp xếp vườn gần bạn nhất.');
+      },
+      () => showToast('Không lấy được GPS. Hãy cho phép quyền vị trí trên trình duyệt.'),
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
+  // Map controls
+  document.querySelectorAll('[data-layer]').forEach(b => b.onclick = () => setMapLayer(b.dataset.layer));
+  $('btnFitAll').onclick = fitAllMarkers;
+  $('btnTogglePark').onclick = () => {
+    state.showParking = !state.showParking;
+    $('btnTogglePark').classList.toggle('active', state.showParking);
+    refreshAll();
+  };
+  $('btnZoomIn').onclick = () => {
+    if (state.leaflet && state.mapMode !== 'svg') state.leaflet.zoomIn();
+    else { state.svgPan.scale = Math.min(3.5, state.svgPan.scale * 1.25); renderSvgMap(getFilteredOrchards()); }
+  };
+  $('btnZoomOut').onclick = () => {
+    if (state.leaflet && state.mapMode !== 'svg') state.leaflet.zoomOut();
+    else { state.svgPan.scale = Math.max(0.6, state.svgPan.scale / 1.25); renderSvgMap(getFilteredOrchards()); }
+  };
+
+  // SVG Pan drag
+  let drag = null;
+  $('offlineSvgMap').addEventListener('pointerdown', (e) => {
+    if (e.target.closest('[data-ocode]') || e.target.closest('[data-park]')) return;
+    drag = { x: e.clientX, y: e.clientY, ox: state.svgPan.x, oy: state.svgPan.y };
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    state.svgPan.x = drag.ox + (e.clientX - drag.x);
+    state.svgPan.y = drag.oy + (e.clientY - drag.y);
+    renderSvgMap(getFilteredOrchards());
+  });
+  window.addEventListener('pointerup', () => { drag = null; });
+
+  // Mobile tabs
+  $('mTabMap').onclick = () => {
+    $('appShell').dataset.mobileView = 'map';
+    $('mTabMap').classList.add('active'); $('mTabList').classList.remove('active');
+    if (state.leaflet) setTimeout(() => state.leaflet.invalidateSize(), 60);
+  };
+  $('mTabList').onclick = () => {
+    $('appShell').dataset.mobileView = 'list';
+    $('mTabList').classList.add('active'); $('mTabMap').classList.remove('active');
+  };
+
+  // Drawer actions
+  $('btnCloseDrawer').onclick = () => {
+    stopSpeech();
+    $('detailDrawer').classList.remove('open');
+    state.selectedCode = null;
+    if (state.routeLayer) state.routeLayer.clearLayers();
+    refreshAll();
+  };
+  $('btnSpeak').onclick = toggleSpeech;
+  $('btnShareOrchard').onclick = () => openQrModal(state.selectedCode || '');
+  $('btnDetQuickUpdate').onclick = () => openQuickUpdate(state.selectedCode || '');
+
+  // Header & modals
+  $('btnOpenQR').onclick = () => openQrModal(state.selectedCode || '');
+  $('btnOpenQuickUpdate').onclick = () => openQuickUpdate(state.selectedCode || '');
+  $('btnOpenAdmin').onclick = () => openAdmin('list');
+  $('btnBannerAdmin').onclick = () => openAdmin('sync');
+  document.querySelectorAll('[data-close]').forEach(b => {
+    b.onclick = () => $(b.dataset.close).classList.remove('open');
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(bd => {
+    bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); });
+  });
+
+  // QR modal events
+  $('qrBaseUrl').addEventListener('input', renderQrPreview);
+  $('qrTargetSelect').addEventListener('change', renderQrPreview);
+  $('btnQrDownloadPng').onclick = downloadQrPng;
+  $('btnQrPrintSingle').onclick = printQrSingle;
+  $('btnQrPrintAll').onclick = printQrAll;
+  $('btnQrSimulate').onclick = () => {
+    const code = $('qrTargetSelect').value;
+    $('qrModal').classList.remove('open');
+    if (code) { selectOrchard(code, true); showToast(`Đã mô phỏng quét mã QR của điểm vườn ${code}`); }
+    else { fitAllMarkers(); showToast('Đã mô phỏng quét mã QR bản đồ tổng toàn phường'); }
+  };
+
+  // Quick update events
+  $('quOrchard').addEventListener('change', syncQuFields);
+  $('btnApplyQuickUpdate').onclick = () => {
+    const o = (state.data.orchards || []).find(x => x.ma_vuon === $('quOrchard').value);
+    if (!o) return;
+    o.trang_thai = $('quStatus').value;
+    o.gio_mo_cua = $('quHours').value.trim() || o.gio_mo_cua;
+    o.gia_tham_khao = $('quPrice').value.trim() || o.gia_tham_khao;
+    const note = $('quNote').value.trim();
+    if (note) o.gioi_thieu = note;
+    o.ngay_cap_nhat = todayISO();
+    saveLocalData();
+    $('quickUpdateModal').classList.remove('open');
+    refreshAll();
+    selectOrchard(o.ma_vuon, true);
+    showToast(`Đã cập nhật xem trước cho ${o.ma_vuon}`);
+  };
+  $('btnCopyZaloUpdate').onclick = async () => {
+    const code = $('quOrchard').value;
+    const msg = `[CAP NHAT VUON] ${code} | ${$('quStatus').value} | Giờ: ${$('quHours').value} | Giá: ${$('quPrice').value} | Ghi chú: ${$('quNote').value || 'Không'} | Ngày: ${formatDateVN(todayISO())}`;
+    try { await navigator.clipboard.writeText(msg); showToast('Đã sao chép tin nhắn Zalo gửi Tổ CNSCĐ!'); }
+    catch (e) { prompt('Sao chép tin nhắn bên dưới:', msg); }
+  };
+
+  // Admin tabs & forms
+  document.querySelectorAll('[data-atab]').forEach(b => b.onclick = () => switchAdminTab(b.dataset.atab));
+  $('btnAdmNewOrchard').onclick = () => openOrchardForm(-1);
+  $('btnCancelForm').onclick = () => switchAdminTab('list');
+
+  $('btnFormGetGps').onclick = () => {
+    if (!navigator.geolocation) { showToast('Trình duyệt không hỗ trợ GPS.'); return; }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        $('fLat').value = pos.coords.latitude.toFixed(6);
+        $('fLng').value = pos.coords.longitude.toFixed(6);
+        showToast(`Đã lấy GPS (sai số khoảng ${Math.round(pos.coords.accuracy)}m)`);
+      },
+      () => showToast('Không thể lấy GPS. Vui lòng bật định vị hoặc chọn chấm trên bản đồ.'),
+      { enableHighAccuracy: true, timeout: 12000 }
+    );
+  };
+
+  $('btnFormPickOnMap').onclick = () => {
+    if (state.mapMode === 'svg' || !state.leaflet) {
+      showToast('Chế độ chấm điểm trực tiếp cần bản đồ Đường phố hoặc Vệ tinh.');
+      return;
+    }
+    state.pickCoordMode = true;
+    $('adminModal').classList.remove('open');
+    $('pickHint').style.display = 'flex';
+  };
+  $('btnCancelPick').onclick = () => {
+    state.pickCoordMode = false;
+    $('pickHint').style.display = 'none';
+    $('adminModal').classList.add('open');
+    switchAdminTab('form');
+  };
+
+  $('orchardForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!$('fConsent').checked) {
+      showToast('Cần xác nhận đồng thuận công khai thông tin của chủ vườn trước khi lưu.');
+      return;
+    }
+    const obj = {
+      ma_vuon: $('fCode').value.trim().toUpperCase(),
+      ten_vuon: $('fName').value.trim(),
+      khu_vuc: $('fArea').value.trim(),
+      giong_tao: $('fVariety').value.trim() || 'Táo Bàng La',
+      trang_thai: $('fStatus').value,
+      gio_mo_cua: $('fHours').value.trim() || '07:00 - 17:30',
+      gia_tham_khao: $('fPrice').value.trim() || 'Liên hệ',
+      sdt: $('fPhone').value.trim(),
+      zalo: $('fPhone').value.trim(),
+      xe_vao: $('fCar').value,
+      ma_bai_xe: $('fPark').value,
+      hai_tai_vuon: $('fPick').value,
+      chung_nhan: $('fCert').value,
+      tien_ich: $('fAmen').value.trim(),
+      lat: parseFloat($('fLat').value),
+      lng: parseFloat($('fLng').value),
+      ghi_chu_duong: $('fRoad').value.trim(),
+      gioi_thieu: $('fIntro').value.trim(),
+      anh_url: $('fImgs').value.trim(),
+      ngay_cap_nhat: todayISO(),
+      dong_thuan_cong_khai: 'Có'
+    };
+    const idx = Number($('fEditIdx').value);
+    if (idx >= 0) state.data.orchards[idx] = obj;
+    else state.data.orchards.push(obj);
+    state.sourceLabel = 'Bản lưu trình duyệt';
+    saveLocalData();
+    renderAdminTable();
+    refreshAll();
+    switchAdminTab('list');
+    showToast(`Đã lưu điểm vườn ${obj.ma_vuon}`);
+  });
+
+  // Config & Sheets test
+  $('btnSaveCfg').onclick = () => {
+    state.data.meta.title = $('cfgTitle').value.trim() || 'Bản đồ số Điểm vườn táo';
+    state.data.meta.subtitle = $('cfgSub').value.trim() || 'Phường Nam Đồ Sơn, TP. Hải Phòng';
+    state.data.meta.unitName = $('cfgUnit').value.trim() || 'UBND phường Nam Đồ Sơn';
+    state.data.meta.staleDays = Number($('cfgStale').value) || 7;
+    state.data.meta.baseUrl = $('cfgBaseUrl').value.trim();
+    state.data.meta.googleSheetCsvUrl = $('cfgSheetUrl').value.trim();
+    state.data.meta.googleFormUrl = $('cfgFormUrl').value.trim();
+    state.data.meta.isDemoData = $('cfgIsDemo').checked;
+    saveLocalData();
+    refreshAll();
+    showToast('Đã lưu cấu hình xuất bản.');
+  };
+
+  $('btnTestSheet').onclick = async () => {
+    const url = $('cfgSheetUrl').value.trim();
+    if (!url) { showToast('Vui lòng dán URL CSV xuất bản từ Google Sheets.'); return; }
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const txt = await res.text();
+      const rows = rowsToOrchards(txt);
+      state.data.orchards = rows;
+      state.data.meta.googleSheetCsvUrl = url;
+      state.data.meta.isDemoData = false;
+      $('cfgIsDemo').checked = false;
+      state.sourceLabel = 'Google Sheets trực tiếp';
+      saveLocalData();
+      renderAdminTable();
+      refreshAll();
+      fitAllMarkers();
+      showToast(`Kết nối thành công! Đã nạp ${rows.length} điểm vườn từ Google Sheets.`);
+    } catch (e) {
+      showToast(`Lỗi tải CSV: ${e.message}. Kiểm tra quyền Xuất bản lên web.`);
+    }
+  };
+
+  // Import/Export
+  $('fileImportInput').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const txt = await file.text();
+      if (/\.json$/i.test(file.name)) {
+        const j = JSON.parse(txt);
+        const list = Array.isArray(j) ? j : j.orchards;
+        if (!Array.isArray(list) || !list.length) throw new Error('Tệp JSON không đúng cấu trúc.');
+        if (!Array.isArray(j) && j.meta) state.data.meta = { ...state.data.meta, ...j.meta };
+        if (!Array.isArray(j) && Array.isArray(j.parkings)) state.data.parkings = j.parkings;
+        state.data.orchards = list;
+        state.data.meta.isDemoData = false;
+      } else {
+        state.data.orchards = rowsToOrchards(txt);
+        state.data.meta.isDemoData = false;
+      }
+      state.sourceLabel = `Tệp ${file.name}`;
+      saveLocalData();
+      fillConfigForm();
+      renderAdminTable();
+      refreshAll();
+      fitAllMarkers();
+      showToast(`Đã nhập ${state.data.orchards.length} điểm vườn từ ${file.name}`);
+    } catch (err) {
+      showToast(`Lỗi nhập tệp: ${err.message}`);
+    }
+    e.target.value = '';
+  });
+
+  $('btnExportJson').onclick = exportJson;
+  $('btnExportCsv').onclick = exportCsv;
+  $('btnExportBundledHtml').onclick = exportBundledHtml;
+  $('btnExportBundledHtml2').onclick = exportBundledHtml;
+  $('btnResetDemo').onclick = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    state.data = JSON.parse($('embeddedData').textContent);
+    state.sourceLabel = 'Dữ liệu nhúng';
+    state.selectedCode = null;
+    $('detailDrawer').classList.remove('open');
+    fillConfigForm();
+    renderAdminTable();
+    refreshAll();
+    fitAllMarkers();
+    showToast('Đã khôi phục dữ liệu mẫu ban đầu.');
+  };
+}
+
+/* =====================================================================
+   11. BOOT
+   ===================================================================== */
+window.__CLEAN_BOOT_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+(async function boot() {
+  await initData();
+  bindEvents();
+  initMap();
+  refreshAll();
+  fitAllMarkers();
+
+  // Deep link support (?vuon=BL-01 or #vuon=BL-01)
+  const sp = new URLSearchParams(location.search);
+  const hashMatch = (location.hash || '').match(/vuon=([^&]+)/i);
+  const deepCode = sp.get('vuon') || (hashMatch ? decodeURIComponent(hashMatch[1]) : '');
+  if (deepCode) {
+    setTimeout(() => selectOrchard(deepCode, true), 250);
+  }
+})();
+</script>
+</body>
+</html>

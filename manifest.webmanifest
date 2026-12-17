@@ -1,0 +1,10 @@
+{
+  "name": "Bản đồ số Điểm vườn táo - Nam Đồ Sơn",
+  "short_name": "Vườn táo NĐS",
+  "description": "Tra cứu điểm vườn táo, tình trạng mùa vụ, bãi đỗ xe và chỉ đường tại phường Nam Đồ Sơn, TP. Hải Phòng.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#14532d",
+  "lang": "vi"
+}
